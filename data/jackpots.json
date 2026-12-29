@@ -1,5 +1,164 @@
 {
- "editions": [],
+ "editions": [
+  {
+   "id": "midweek-2026-12-30",
+   "type": "midweek",
+   "tier": "manual",
+   "sources": [
+    {
+     "url": "https://goalgoaltips.com/100-accurate-sportpesa-midweek-jackpot-predictions-for-this-weekend-1-1-2027-win-ksh-29945088/",
+     "at": "2026-12-30T02:11:00+03:00"
+    },
+    {
+     "url": "https://www.supatips.com/jackpots/sportpesa-midweek-jackpot-predictions",
+     "at": "2026-12-30T02:11:00+03:00"
+    },
+    {
+     "url": "https://blog.ke.sportpesa.com/2026/12/29/over-29-million-sportpesa-midweek-jackpot-up-for-grabs-on-new-year-special/",
+     "at": "2026-12-30T02:11:00+03:00"
+    }
+   ],
+   "discovered": "2026-12-30T02:11:00+03:00",
+   "updated": "2026-12-30T02:11:00+03:00",
+   "fixtures": [
+    {
+     "home": "Aston Villa",
+     "away": "Liverpool",
+     "kickoff": "2026-12-30T23:15:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Estoril",
+     "away": "Alverca",
+     "kickoff": "2026-12-30T23:15:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Lusitania Lourosa",
+     "away": "U. Leiria",
+     "kickoff": "2026-12-30T23:15:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Abha",
+     "away": "Al Fateh",
+     "kickoff": "2027-01-01T15:50:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Wigan",
+     "away": "Bradford City",
+     "kickoff": "2027-01-01T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Derby",
+     "away": "Blackburn",
+     "kickoff": "2027-01-01T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Wycombe",
+     "away": "Leicester",
+     "kickoff": "2027-01-01T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Barnsley",
+     "away": "Notts County",
+     "kickoff": "2027-01-01T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Leyton Orient",
+     "away": "Oxford United",
+     "kickoff": "2027-01-01T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Bromley",
+     "away": "Stevenage",
+     "kickoff": "2027-01-01T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Blackpool",
+     "away": "Doncaster",
+     "kickoff": "2027-01-01T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "AFC Wimbledon",
+     "away": "Peterborough",
+     "kickoff": "2027-01-01T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Burnley",
+     "away": "Sheffield United",
+     "kickoff": "2027-01-01T20:30:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    }
+   ],
+   "predictions": {
+    "made": "2026-12-30T02:11:00+03:00",
+    "picks": [
+     "1",
+     "2",
+     "1",
+     "1",
+     "2",
+     "1",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2"
+    ]
+   }
+  }
+ ],
  "last_run": "2026-12-30T02:03:09+03:00",
  "log": [
   "Official feed: failed (unreachable or disallowed by robots.txt: https://jackpot-offer-api.ke.sportpesa.com/api/jackpots/active)",

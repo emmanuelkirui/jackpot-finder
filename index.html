@@ -1,87 +1,122 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jackpot finder</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f7;--slip:#fff;--ink:#0d2240;--dim:#56657a;--line:#c5d0de;--pick:#0b6b46;--miss:#b3261e;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0a1626;--slip:#112238;--ink:#e8eef7;--dim:#a3b1c6;--line:#2b4162;--pick:#1f7a55;--miss:#ff8a80;color-scheme:dark}}
-body{margin:0 auto;max-width:44rem;padding:1rem;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-input,select,button{font:inherit;color:var(--ink);background:var(--slip);border:1px solid var(--line);border-radius:4px;padding:.55rem;min-width:0}
-button{background:var(--ink);color:var(--bg);font-weight:700}
-.bar{display:flex;gap:.5rem;margin:.5rem 0}.bar input{flex:1}
-article{background:var(--slip);border-top:4px solid var(--ink);margin:1rem 0;padding:.75rem}
-h2{margin:0;font-size:1.1rem}small,p{color:var(--dim)}a{color:inherit;overflow-wrap:anywhere}
-ol{list-style:none;padding:0;margin:.5rem 0 0}
-li{display:flex;gap:.5rem;align-items:center;border-top:1px dashed var(--line);padding:.5rem 0}
-li>div{flex:1;min-width:0}
-b.box{width:1.7rem;height:1.7rem;display:grid;place-items:center;border:1px solid var(--line);font-size:.85rem}
-b.on{background:var(--pick);color:#fff}b.res{outline:3px solid var(--ink)}b.on.miss{outline-color:var(--miss)}
+:root{--bg:#eef4f0;--card:#fff;--ink:#0e2a1f;--dim:#55695f;--line:#cddbd3;--go:#0b7a4b;--split:#b45f06;--head:#0e3b2a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1611;--card:#12231b;--ink:#e7f2ec;--dim:#9db5a9;--line:#2a4738;--go:#1d8a5a;--split:#f0a44b;--head:#0f2e21;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:'Barlow Condensed',system-ui,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,7vw,3.25rem)}h3{font-size:1.4rem;overflow-wrap:anywhere}
+.wrap,main{max-width:74rem;margin:auto;padding:0 .75rem}
+header{background:var(--head);color:#fff;padding:calc(1rem + env(safe-area-inset-top,0px)) 0 1rem}
+nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+button,input[type=search]{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:.4rem .9rem}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
+input[type=search]{flex:1 1 14rem;min-width:0}
+:focus-visible{outline:3px solid var(--split);outline-offset:2px}
+.grid{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));margin:.75rem 0}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8rem;min-width:0}
+article.agree{border-left:6px solid var(--go)}article.split{border-left:6px solid var(--split)}
+small,.dim{color:var(--dim)}a{color:inherit;overflow-wrap:anywhere}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.6rem 0}
+.boxes span{border:1px solid var(--line);border-radius:6px;text-align:center;padding:.3rem;font-weight:600}
+.boxes i{display:block;font:400 .75rem Barlow,system-ui,sans-serif;font-style:normal}
+.boxes .on{background:var(--go);border-color:var(--go);color:#fff}
+footer{position:sticky;bottom:0;background:var(--card);border-top:3px solid var(--go);padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom,0px))}
+footer .wrap{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;align-items:center;justify-content:space-between}
+input[type=range]{accent-color:var(--go);vertical-align:middle;width:min(12rem,42vw)}
 </style></head><body>
-<h1>Jackpot finder</h1>
-<div class="bar"><input id="q" type="search" placeholder="Team, competition, date or edition" aria-label="Search">
-<select id="f" aria-label="Show"><option value="">All</option><option value="mega">Mega</option><option value="midweek">Midweek</option><option value="upcoming">Upcoming</option><option value="past">Past</option><option value="matches">Other matches</option></select></div>
-<div class="bar"><input id="key" type="password" placeholder="Search key" aria-label="Search key"><button id="go">SEARCH NOW</button></div>
-<p id="status" role="status">Loading saved jackpots…</p>
-<main id="list"></main>
+<header><div class="wrap"><h1 id="title">Jackpot finder</h1><div id="sub">Loading…</div></div></header>
+<main>
+<nav aria-label="Views"><button data-t="slip" aria-pressed="true">This jackpot</button><button data-t="matches" aria-pressed="false">All matches</button><button data-t="past" aria-pressed="false">History</button></nav>
+<nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
+<p class="dim" id="note"></p>
+<div class="grid" id="list"></div>
+<p><a href="https://github.com/emmanuelkirui/jackpot-finder/actions/workflows/discover.yml">Run a new search on GitHub</a></p>
+<div id="src" class="dim"></div>
+</main>
+<footer id="bar" hidden><div class="wrap">
+<label>Double chances: <b id="n">0</b> <input id="dbl" type="range" min="0" max="8" value="0"></label>
+<div>Stake <b id="stake"></b>. All correct: about <b id="odds"></b></div>
+<button id="copy">Copy picks</button>
+</div></footer>
 <script>
-// Set both after setup. DATA_URL: the raw.githubusercontent.com address of data/jackpots.json
-const DATA_URL = 'https://raw.githubusercontent.com/emmanuelkirui/jackpot-finder/main/data/jackpots.json';
-const WORKER_URL = '';
+const RAW = 'https://raw.githubusercontent.com/emmanuelkirui/jackpot-finder/main/data/';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const day = s => s && !isNaN(Date.parse(s)) ? new Date(s).toLocaleString('en-GB', {timeZone:'Africa/Nairobi', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : 'Time unknown';
-let db = {editions:[]}, other = [];
+const K = ['1','X','2'];
+let slip = null, matches = [], past = [], tab = 'slip', text = '';
 
-const graded = e => e.fixtures.map((f,i) => [f.result, e.predictions?.picks[i]]).filter(([r,p]) => r && p);
-const score = list => `${list.filter(([r,p]) => p.includes(r)).length} of ${list.length}`;
-const listStatus = e => e.tier === 'official' ? 'Official list'
-  : new Set(e.sources.filter(s => s.url.startsWith('http')).map(s => new URL(s.url).hostname)).size > 1 ? 'Same list on 2+ sites'
-  : 'Jackpot list NOT independently verified';
+async function get(name) {
+  for (const base of [RAW, 'data/']) {
+    try { const r = await fetch(base + name + '?t=' + Date.now()); if (r.ok) return await r.json(); } catch {}
+  }
+  return null;
+}
+const has = (...v) => v.join(' ').toLowerCase().includes($('q').value.toLowerCase().trim());
+const boxes = (on, under) => `<div class="boxes">${K.map((k,i) => `<span class="${on.includes(k)?'on':''}">${k}<i>${esc(under?.[i] ?? '')}</i></span>`).join('')}</div>`;
+
+function slipView() {
+  const n = +$('dbl').value, doubled = slip.doubleOrder.slice(0, n);
+  let chance = 1; const lines = [];
+  const cards = slip.games.map((g, i) => {
+    const [home, away, time, a, b, odds, pick, second, model] = g;
+    const sel = doubled.includes(i+1) ? K.filter(k => k === pick || k === second).join('') : pick;
+    const inv = odds ? odds.map(o => 1/o) : [1,1,1], total = inv[0] + inv[1] + inv[2];
+    chance *= inv.reduce((s, v, j) => s + (sel.includes(K[j]) ? v/total : 0), 0);
+    lines.push(`${i+1}. ${home} v ${away}: ${sel}`);
+    const low = odds && Math.min(...odds), fav = odds && odds.filter(o => o === low).length === 1 ? K[odds.indexOf(low)] : null;
+    const agree = a.includes(pick) && b.includes(pick) && (!fav || fav === pick);
+    if (!has(home, away, time, agree ? 'agree' : 'split')) return '';
+    return `<article class="${agree?'agree':'split'}"><small>${i+1}. ${esc(time)}. ${agree?'Sources agree':'Sources split'}</small><h3>${esc(home)} v ${esc(away)}</h3>${boxes(sel, odds?.map(o => o.toFixed(2)))}<small>GoalGoalTips: ${esc(a)}. Supatips: ${esc(b)}.${model ? ` Our model (home/draw/away %): ${esc(model)}.` : ''}${odds ? '' : ' No odds listed.'}</small></article>`;
+  }).join('');
+  text = lines.join('\n');
+  $('n').textContent = n;
+  $('stake').textContent = 'KSh ' + (99 * 2 ** n).toLocaleString('en-KE');
+  $('odds').textContent = '1 in ' + Math.round(1 / chance).toLocaleString('en-KE');
+  return cards;
+}
+const matchView = () => {
+  const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
+  return matches.filter(m => m.date >= today && has(m.home, m.away, m.league, m.date)).map(m =>
+    `<article><small>${esc(m.date)}. ${esc(m.league)}</small><h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}</article>`).join('');
+};
+const pastView = () => past.map(e => {
+  const p = e.predictions?.picks || [], graded = e.fixtures.filter((f,i) => f.result && p[i]);
+  const hits = e.fixtures.filter((f,i) => f.result && p[i]?.includes(f.result)).length;
+  const state = e.fixtures.every(f => f.result) ? 'played' : 'upcoming or awaiting results';
+  if (!has(e.id, e.type, state, e.discovered, ...e.fixtures.flatMap(f => [f.home, f.away, f.kickoff]))) return '';
+  return `<article><h3>${e.type === 'mega' ? 'Mega' : 'Midweek'} Jackpot, ${esc(e.fixtures[0].kickoff.slice(0,10))}</h3><small>${e.fixtures.length} fixtures, ${state}. Found ${esc(e.discovered.slice(0,10))}, updated ${esc(e.updated.slice(0,10))}. ${graded.length ? `Picks covered ${hits} of ${graded.length}.` : 'Not graded yet.'}</small><ol>${e.fixtures.map((f,i) => `<li>${esc(f.home)} v ${esc(f.away)}: ${esc(p[i] || 'no pick')}${f.result ? `, result ${esc(f.result)}` : ''}</li>`).join('')}</ol></article>`;
+}).join('');
 
 function render() {
-  const q = $('q').value.toLowerCase().trim(), mode = $('f').value;
-  if (mode === 'matches') {
-    const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
-    return $('list').innerHTML = other.filter(m => m.date >= today && `${m.home} ${m.away} ${m.league} ${m.date}`.toLowerCase().includes(q))
-      .map(m => `<article><h2>${esc(m.home)} v ${esc(m.away)}</h2><small>${esc(m.date)}, ${esc(m.league)}</small><p>Pick <strong>${esc(m.pick)}</strong>. Home ${+m.chance['1']}%, draw ${+m.chance.X}%, away ${+m.chance['2']}%.</p></article>`).join('') || '<p>No upcoming match found.</p>';
-  }
-  $('list').innerHTML = [...db.editions].reverse().map(e => {
-    const past = e.fixtures.every(f => f.result || Date.parse(f.kickoff) < Date.now() - 3*36e5);
-    if ((mode === 'upcoming' && past) || (mode === 'past' && !past) || (['mega','midweek'].includes(mode) && e.type !== mode)) return '';
-    const whole = `${e.id} ${e.type} jackpot ${day(e.discovered)}`.toLowerCase().includes(q);
-    const rows = e.fixtures.map((f,i) => {
-      if (!whole && !`${f.home} ${f.away} ${f.competition} ${f.kickoff} ${day(f.kickoff)}`.toLowerCase().includes(q)) return '';
-      const p = e.predictions?.picks[i] || '';
-      const boxes = ['1','X','2'].map(o => `<b class="box ${p.includes(o)?'on':''} ${f.result===o?'res':''} ${f.result&&!p.includes(f.result)?'miss':''}">${o}</b>`).join('');
-      return `<li><small>${i+1}</small><div>${esc(f.home)} v ${esc(f.away)}<br><small>${esc(day(f.kickoff))} ${esc(f.competition)} ${esc(f.score||'')}${f.verified?'':' (match not checked)'}</small></div>${boxes}</li>`;
-    }).join('');
-    if (!rows) return '';
-    const g = graded(e);
-    const links = e.sources.map(s => /^https?:/.test(s.url) ? `<a href="${esc(s.url)}" rel="noopener noreferrer">${esc(new URL(s.url).hostname)}</a> (${esc(day(s.at))})` : esc(s.url)).join(', ');
-    return `<article><h2>SportPesa ${e.type === 'mega' ? 'Mega' : 'Midweek'} Jackpot</h2>
-      <small>${esc(e.id)}. Found ${esc(day(e.discovered))}. ${e.fixtures.length} fixtures. ${listStatus(e)}. ${e.fixtures.filter(f=>f.verified).length} matches checked. Updated ${esc(day(e.updated))}.<br>Source: ${links}<br>${e.predictions ? (g.length ? `Picks covered ${score(g)} results.` : 'Awaiting results.') : 'No saved prediction.'}</small>
-      <ol>${rows}</ol></article>`;
-  }).join('') || '<p>No saved jackpot matches this search. Try another term, or press SEARCH NOW.</p>';
+  const view = tab === 'slip' ? (slip ? slipView() : '') : tab === 'matches' ? matchView() : pastView();
+  $('list').innerHTML = view || '<p>Nothing to show. Clear the search or run a new search.</p>';
+  $('bar').hidden = !(tab === 'slip' && slip);
+  $('note').textContent = tab === 'slip' ? 'Green edge: tipsters and odds agree. Orange edge: they differ. Slide to add double chances where they differ most.'
+    : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : 'Saved coupons and the picks made before kick-off.';
+  $('src').innerHTML = tab === 'slip' && slip ? 'Sources, checked ' + esc(slip.checked) + ': ' + Object.entries(slip.sources).map(([k,u]) => `<a href="${esc(u)}" rel="noopener">${esc(k)}</a>`).join(', ') + '. Compare with your coupon before paying. 18+.' : '';
 }
-
-async function load() {
-  try {
-    const r = await fetch(DATA_URL + '?t=' + Date.now());
-    if (!r.ok) throw 0;
-    db = await r.json();
-    const all = db.editions.flatMap(graded);
-    $('status').textContent = `Last successful update: ${day(db.last_success)}. Last search: ${day(db.last_run)}. ${(db.log||[]).join('; ')}. Accuracy: ${all.length ? score(all) : 'no graded picks yet'}.`;
-  } catch { $('status').textContent = 'No data loaded yet. Run the workflow once, then check DATA_URL.'; }
-  try { other = (await (await fetch(DATA_URL.replace('jackpots.json', 'matches.json') + '?t=' + Date.now())).json()).matches; } catch {}
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+  tab = b.dataset.t;
+  document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
   render();
-}
-$('q').oninput = $('f').onchange = render;
-$('go').onclick = async () => {
-  if (!WORKER_URL) return $('status').textContent = 'Set WORKER_URL first (see README).';
-  try {
-    const r = await fetch(WORKER_URL, {method:'POST', headers:{'x-search-key':$('key').value}});
-    $('status').textContent = r.ok ? 'Search started. Reload in a few minutes.' : `Search not started (error ${r.status}). Check the key.`;
-  } catch { $('status').textContent = 'Could not reach the search service.'; }
+});
+$('q').oninput = $('dbl').oninput = render;
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; }
+  catch { $('copy').textContent = 'Copy not allowed'; }
+  setTimeout(() => $('copy').textContent = 'Copy picks', 2000);
 };
-load();
+(async () => {
+  const [s, m, j] = await Promise.all(['slip.json','matches.json','jackpots.json'].map(get));
+  slip = s; matches = m?.matches || []; past = [...(j?.editions || [])].reverse();
+  if (slip) {
+    $('title').textContent = slip.title + ', ' + slip.prize;
+    $('sub').textContent = Date.now() < Date.parse(slip.closes) ? `${slip.games.length} matches. First kick-off Wed 30 Dec, 23:15 EAT.` : 'This card has started. Ask for the new one.';
+  } else $('sub').textContent = 'No coupon loaded.';
+  render();
+})();
 </script></body></html>
