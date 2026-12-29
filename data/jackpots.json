@@ -1,0 +1,9 @@
+{
+ "editions": [],
+ "last_run": "2026-12-30T02:03:09+03:00",
+ "log": [
+  "Official feed: failed (unreachable or disallowed by robots.txt: https://jackpot-offer-api.ke.sportpesa.com/api/jackpots/active)",
+  "Web search: failed (BRAVE_API_KEY not set)",
+  "CSV import: 0 complete list(s)"
+ ]
+}
