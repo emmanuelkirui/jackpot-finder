@@ -51,12 +51,15 @@ def forecast(model, h, a):
     home, away, attack, defence = model
     goals = lambda m: [math.exp(-m) * m ** k / math.factorial(k) for k in range(11)]
     p = {"1": 0, "X": 0, "2": 0}
+    over = both = 0
     for i, x in enumerate(goals(home * attack[h] * defence[a])):
         for j, y in enumerate(goals(away * attack[a] * defence[h])):
             p["1" if i > j else "2" if j > i else "X"] += x * y
+            over += x * y * (i + j > 2)
+            both += x * y * (i > 0 and j > 0)
     ranked = sorted(p, key=p.get, reverse=True)
     pick = ranked[0] if p[ranked[0]] / sum(p.values()) >= 0.5 else "".join(sorted(ranked[:2], key="1X2".index))
-    return {"pick": pick, "top": ranked[0], "chance": {k: round(100 * v / sum(p.values())) for k, v in p.items()}}
+    return {"over25": round(100 * over / sum(p.values())), "btts": round(100 * both / sum(p.values())), "pick": pick, "top": ranked[0], "chance": {k: round(100 * v / sum(p.values())) for k, v in p.items()}}
 
 def resolve(name, teams):
     n = norm(name)

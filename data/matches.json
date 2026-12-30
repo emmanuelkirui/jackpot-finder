@@ -5,6 +5,8 @@
    "league": "premier-league",
    "home": "Fulham FC",
    "away": "Arsenal FC",
+   "over25": 42,
+   "btts": 42,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -18,6 +20,8 @@
    "league": "premier-league",
    "home": "Coventry City FC",
    "away": "Brentford FC",
+   "over25": 61,
+   "btts": 57,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -31,6 +35,8 @@
    "league": "premier-league",
    "home": "Newcastle United FC",
    "away": "Nottingham Forest FC",
+   "over25": 49,
+   "btts": 52,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -44,6 +50,8 @@
    "league": "premier-league",
    "home": "Manchester United FC",
    "away": "Sunderland AFC",
+   "over25": 55,
+   "btts": 56,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -57,6 +65,8 @@
    "league": "premier-league",
    "home": "Crystal Palace FC",
    "away": "AFC Bournemouth",
+   "over25": 58,
+   "btts": 60,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -70,6 +80,8 @@
    "league": "premier-league",
    "home": "Aston Villa FC",
    "away": "Liverpool FC",
+   "over25": 57,
+   "btts": 59,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -83,6 +95,8 @@
    "league": "premier-league",
    "home": "Ipswich Town FC",
    "away": "Chelsea FC",
+   "over25": 68,
+   "btts": 66,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -96,6 +110,8 @@
    "league": "premier-league",
    "home": "Leeds United FC",
    "away": "Everton FC",
+   "over25": 41,
+   "btts": 43,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -109,6 +125,8 @@
    "league": "premier-league",
    "home": "Brighton & Hove Albion FC",
    "away": "Manchester United FC",
+   "over25": 62,
+   "btts": 54,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -122,6 +140,8 @@
    "league": "premier-league",
    "home": "Brentford FC",
    "away": "Crystal Palace FC",
+   "over25": 64,
+   "btts": 56,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -135,6 +155,8 @@
    "league": "premier-league",
    "home": "Arsenal FC",
    "away": "Ipswich Town FC",
+   "over25": 63,
+   "btts": 43,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -148,6 +170,8 @@
    "league": "premier-league",
    "home": "Sunderland AFC",
    "away": "Hull City AFC",
+   "over25": 35,
+   "btts": 42,
    "pick": "X2",
    "top": "2",
    "chance": {
@@ -161,6 +185,8 @@
    "league": "premier-league",
    "home": "Liverpool FC",
    "away": "Coventry City FC",
+   "over25": 66,
+   "btts": 54,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -174,6 +200,8 @@
    "league": "premier-league",
    "home": "Nottingham Forest FC",
    "away": "Fulham FC",
+   "over25": 40,
+   "btts": 44,
    "pick": "1X",
    "top": "1",
    "chance": {
@@ -187,6 +215,8 @@
    "league": "premier-league",
    "home": "AFC Bournemouth",
    "away": "Aston Villa FC",
+   "over25": 57,
+   "btts": 60,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -200,6 +230,8 @@
    "league": "ligue-1",
    "home": "Le Mans FC",
    "away": "Olympique Lyonnais",
+   "over25": 49,
+   "btts": 53,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -213,6 +245,8 @@
    "league": "ligue-1",
    "home": "Stade Brestois 29",
    "away": "Olympique de Marseille",
+   "over25": 60,
+   "btts": 62,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -226,6 +260,8 @@
    "league": "ligue-1",
    "home": "ES Troyes AC",
    "away": "Stade Rennais FC 1901",
+   "over25": 71,
+   "btts": 69,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -239,6 +275,8 @@
    "league": "ligue-1",
    "home": "Toulouse FC",
    "away": "Angers SCO",
+   "over25": 52,
+   "btts": 48,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -252,6 +290,8 @@
    "league": "ligue-1",
    "home": "AS Monaco FC",
    "away": "OGC Nice",
+   "over25": 61,
+   "btts": 61,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -265,6 +305,8 @@
    "league": "ligue-1",
    "home": "Paris FC",
    "away": "Le Havre AC",
+   "over25": 47,
+   "btts": 45,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -278,6 +320,8 @@
    "league": "ligue-1",
    "home": "FC Lorient",
    "away": "AJ Auxerre",
+   "over25": 40,
+   "btts": 43,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -291,6 +335,8 @@
    "league": "ligue-1",
    "home": "Lille OSC",
    "away": "RC Strasbourg Alsace",
+   "over25": 48,
+   "btts": 51,
    "pick": "1X",
    "top": "1",
    "chance": {
@@ -304,6 +350,8 @@
    "league": "premier-league",
    "home": "Chelsea FC",
    "away": "Newcastle United FC",
+   "over25": 66,
+   "btts": 67,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -317,6 +365,8 @@
    "league": "premier-league",
    "home": "Manchester City FC",
    "away": "Tottenham Hotspur FC",
+   "over25": 52,
+   "btts": 49,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -330,6 +380,8 @@
    "league": "la-liga",
    "home": "Real Madrid CF",
    "away": "Getafe CF",
+   "over25": 47,
+   "btts": 29,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -343,6 +395,8 @@
    "league": "la-liga",
    "home": "Real Sociedad de F\u00fatbol",
    "away": "CA Osasuna",
+   "over25": 64,
+   "btts": 62,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -356,6 +410,8 @@
    "league": "la-liga",
    "home": "Levante UD",
    "away": "Valencia CF",
+   "over25": 49,
+   "btts": 53,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -369,6 +425,8 @@
    "league": "la-liga",
    "home": "Real Racing Club de Santander",
    "away": "Athletic Club",
+   "over25": 67,
+   "btts": 66,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -382,6 +440,8 @@
    "league": "la-liga",
    "home": "M\u00e1laga CF",
    "away": "Elche CF",
+   "over25": 55,
+   "btts": 57,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -395,6 +455,8 @@
    "league": "la-liga",
    "home": "Real Betis Balompi\u00e9",
    "away": "Deportivo Alav\u00e9s",
+   "over25": 60,
+   "btts": 60,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -408,6 +470,8 @@
    "league": "la-liga",
    "home": "RC Celta de Vigo",
    "away": "RC Deportivo La Coru\u00f1a",
+   "over25": 39,
+   "btts": 44,
    "pick": "1X",
    "top": "1",
    "chance": {
@@ -421,6 +485,8 @@
    "league": "la-liga",
    "home": "RCD Espanyol de Barcelona",
    "away": "FC Barcelona",
+   "over25": 63,
+   "btts": 53,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -434,6 +500,8 @@
    "league": "la-liga",
    "home": "Villarreal CF",
    "away": "Sevilla FC",
+   "over25": 61,
+   "btts": 60,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -447,6 +515,8 @@
    "league": "la-liga",
    "home": "Rayo Vallecano de Madrid",
    "away": "Club Atl\u00e9tico de Madrid",
+   "over25": 57,
+   "btts": 57,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -460,6 +530,8 @@
    "league": "serie-a",
    "home": "Udinese Calcio",
    "away": "Atalanta BC",
+   "over25": 59,
+   "btts": 60,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -473,6 +545,8 @@
    "league": "serie-a",
    "home": "Como 1907",
    "away": "US Lecce",
+   "over25": 47,
+   "btts": 36,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -486,6 +560,8 @@
    "league": "serie-a",
    "home": "AS Roma",
    "away": "Frosinone Calcio",
+   "over25": 86,
+   "btts": 76,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -499,6 +575,8 @@
    "league": "serie-a",
    "home": "Parma Calcio 1913",
    "away": "SSC Napoli",
+   "over25": 34,
+   "btts": 36,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -512,6 +590,8 @@
    "league": "serie-a",
    "home": "Cagliari Calcio",
    "away": "Genoa CFC",
+   "over25": 31,
+   "btts": 39,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -525,6 +605,8 @@
    "league": "serie-a",
    "home": "Torino FC",
    "away": "Venezia FC",
+   "over25": 43,
+   "btts": 45,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -538,6 +620,8 @@
    "league": "serie-a",
    "home": "AC Monza",
    "away": "AC Milan",
+   "over25": 63,
+   "btts": 63,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -551,6 +635,8 @@
    "league": "serie-a",
    "home": "FC Internazionale Milano",
    "away": "US Sassuolo Calcio",
+   "over25": 84,
+   "btts": 68,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -564,6 +650,8 @@
    "league": "serie-a",
    "home": "Bologna FC 1909",
    "away": "Juventus FC",
+   "over25": 43,
+   "btts": 49,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -577,6 +665,8 @@
    "league": "serie-a",
    "home": "ACF Fiorentina",
    "away": "SS Lazio",
+   "over25": 59,
+   "btts": 56,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -590,6 +680,8 @@
    "league": "ligue-1",
    "home": "Racing Club de Lens",
    "away": "Paris Saint-Germain FC",
+   "over25": 59,
+   "btts": 60,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -603,6 +695,8 @@
    "league": "premier-league",
    "home": "Arsenal FC",
    "away": "Brentford FC",
+   "over25": 46,
+   "btts": 48,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -616,6 +710,8 @@
    "league": "premier-league",
    "home": "Brighton & Hove Albion FC",
    "away": "AFC Bournemouth",
+   "over25": 49,
+   "btts": 47,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -629,6 +725,8 @@
    "league": "premier-league",
    "home": "Nottingham Forest FC",
    "away": "Hull City AFC",
+   "over25": 37,
+   "btts": 44,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -642,6 +740,8 @@
    "league": "premier-league",
    "home": "Everton FC",
    "away": "Aston Villa FC",
+   "over25": 55,
+   "btts": 57,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -655,6 +755,8 @@
    "league": "premier-league",
    "home": "Sunderland AFC",
    "away": "Liverpool FC",
+   "over25": 43,
+   "btts": 48,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -668,6 +770,8 @@
    "league": "premier-league",
    "home": "Fulham FC",
    "away": "Tottenham Hotspur FC",
+   "over25": 35,
+   "btts": 42,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -681,6 +785,8 @@
    "league": "premier-league",
    "home": "Crystal Palace FC",
    "away": "Chelsea FC",
+   "over25": 71,
+   "btts": 70,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -694,6 +800,8 @@
    "league": "premier-league",
    "home": "Ipswich Town FC",
    "away": "Coventry City FC",
+   "over25": 62,
+   "btts": 63,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -707,6 +815,8 @@
    "league": "premier-league",
    "home": "Leeds United FC",
    "away": "Manchester City FC",
+   "over25": 47,
+   "btts": 52,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -720,6 +830,8 @@
    "league": "serie-a",
    "home": "Frosinone Calcio",
    "away": "Bologna FC 1909",
+   "over25": 74,
+   "btts": 73,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -733,6 +845,8 @@
    "league": "serie-a",
    "home": "US Sassuolo Calcio",
    "away": "Udinese Calcio",
+   "over25": 58,
+   "btts": 60,
    "pick": "12",
    "top": "1",
    "chance": {
@@ -746,6 +860,8 @@
    "league": "serie-a",
    "home": "Genoa CFC",
    "away": "AC Monza",
+   "over25": 58,
+   "btts": 60,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -759,6 +875,8 @@
    "league": "serie-a",
    "home": "Venezia FC",
    "away": "AS Roma",
+   "over25": 53,
+   "btts": 43,
    "pick": "2",
    "top": "2",
    "chance": {
@@ -772,6 +890,8 @@
    "league": "serie-a",
    "home": "SSC Napoli",
    "away": "Cagliari Calcio",
+   "over25": 35,
+   "btts": 36,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -785,6 +905,8 @@
    "league": "serie-a",
    "home": "AC Milan",
    "away": "ACF Fiorentina",
+   "over25": 56,
+   "btts": 51,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -798,6 +920,8 @@
    "league": "serie-a",
    "home": "Juventus FC",
    "away": "Torino FC",
+   "over25": 55,
+   "btts": 52,
    "pick": "1",
    "top": "1",
    "chance": {
@@ -811,6 +935,8 @@
    "league": "serie-a",
    "home": "Atalanta BC",
    "away": "Como 1907",
+   "over25": 49,
+   "btts": 53,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -824,6 +950,8 @@
    "league": "serie-a",
    "home": "SS Lazio",
    "away": "FC Internazionale Milano",
+   "over25": 73,
+   "btts": 72,
    "pick": "12",
    "top": "2",
    "chance": {
@@ -837,6 +965,8 @@
    "league": "serie-a",
    "home": "US Lecce",
    "away": "Parma Calcio 1913",
+   "over25": 30,
+   "btts": 38,
    "pick": "1X",
    "top": "1",
    "chance": {
@@ -850,6 +980,8 @@
    "league": "premier-league",
    "home": "Manchester United FC",
    "away": "Newcastle United FC",
+   "over25": 65,
+   "btts": 66,
    "pick": "12",
    "top": "1",
    "chance": {

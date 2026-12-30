@@ -55,6 +55,13 @@ button:active{scale:.96}
 @media(hover:hover){article{transition:translate .2s,box-shadow .2s}article:hover{translate:0 -4px;box-shadow:0 10px 24px #0002}}
 @media(min-width:1100px){body{padding-right:17rem}#menu,#veil{display:none}#side{width:17rem;transform:none;padding-top:1.25rem}#side>*{opacity:1;transform:none}header .wrap{padding-right:.75rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.legs{padding-left:1.2rem}.legs li{margin:.35rem 0}
+#toast{position:fixed;left:50%;top:calc(.75rem + env(safe-area-inset-top,0px));z-index:50;width:max-content;max-width:calc(100% - 8.5rem);translate:-50% -250%;opacity:0;pointer-events:none;background:var(--card);border:2px solid var(--go);border-radius:24px;padding:.6rem 1rem;box-shadow:0 8px 24px #0004;transition:translate .45s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+#toast.show{translate:-50% 0;opacity:1}
+#toast.spin::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.5rem;border:2px solid var(--go);border-right-color:transparent;border-radius:50%;animation:turn .7s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+dialog{width:min(24rem,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}dialog::backdrop{background:#000a}
+dialog input{width:100%;font:inherit;min-height:44px;margin-bottom:.75rem}dialog div{display:flex;flex-wrap:wrap;gap:.5rem}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -62,16 +69,17 @@ button:active{scale:.96}
 <h2 style="--i:0">Jackpot finder</h2>
 <button style="--i:1" data-t="slip" aria-pressed="true">Midweek (13)<small id="c1"></small></button>
 <button style="--i:2" data-t="mega" aria-pressed="false">Mega (17)<small id="c2"></small></button>
-<button style="--i:3" data-t="matches" aria-pressed="false">All matches</button>
-<button style="--i:4" data-t="past" aria-pressed="false">History</button>
-<a style="--i:5" href="https://github.com/emmanuelkirui/jackpot-finder/actions/workflows/discover.yml">Run a new search</a>
+<button style="--i:3" data-t="acca">Accumulator tips</button>
+<button style="--i:4" data-t="matches" aria-pressed="false">All matches</button>
+<button style="--i:5" data-t="past" aria-pressed="false">History</button>
+<button style="--i:6" id="run">Run a new search</button>
 </aside>
 <header><div class="wrap"><h1 id="title">Jackpot finder</h1><div id="sub">Loading…</div></div></header>
 <main>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
 <div class="grid" id="list"></div>
-<p><a href="https://github.com/emmanuelkirui/jackpot-finder/actions/workflows/discover.yml">Run a new search on GitHub</a></p>
+<p><button id="run2">Run a new search</button></p>
 <div id="src" class="dim"></div>
 </main>
 <footer id="bar" hidden><div class="wrap">
@@ -79,6 +87,8 @@ button:active{scale:.96}
 <div>Stake <b id="stake"></b>. All correct: about <b id="odds"></b></div>
 <button id="copy">Copy picks</button>
 </div></footer>
+<div id="toast" role="status"></div>
+<dialog id="keybox"><h2>Search from this app</h2><p>Paste a new GitHub token for jackpot-finder only, with just <b>Actions: Read and write</b>. It is saved on this device only.</p><input id="tok" type="password" autocomplete="off" aria-label="GitHub token"><div><button id="save">Save and search</button><button id="skip">Just refresh</button></div></dialog>
 <script>
 const RAW = 'https://raw.githubusercontent.com/emmanuelkirui/jackpot-finder/main/data/';
 const $ = id => document.getElementById(id);
@@ -127,12 +137,12 @@ const pastView = () => past.map(e => {
 
 function render() {
   const card = cards[tab], coupon = tab === 'slip' || tab === 'mega';
-  const view = coupon ? (card ? slipView(card) : '') : tab === 'matches' ? matchView() : pastView();
+  const view = coupon ? (card ? slipView(card) : '') : tab === 'matches' ? matchView() : tab === 'acca' ? accaView() : pastView();
   $('list').innerHTML = view || '<p>Nothing to show. Clear the search or run a new search.</p>';
   $('bar').hidden = !card;
   $('title').textContent = card ? `${card.title}, ${card.prize}` : 'Jackpot finder';
   $('sub').textContent = !card ? '' : Date.now() < Date.parse(card.closes) ? `${card.games.length} matches. Closes ${new Date(card.closes).toLocaleString('en-GB', {timeZone:'Africa/Nairobi', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} EAT.` : 'This card has started. The next one loads after SportPesa publishes it.';
-  $('note').textContent = card ? 'Green edge: sources agree. Orange edge: they differ. Slide to add double chances where they differ most.' : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : tab === 'past' ? 'Saved coupons and the picks made before kick-off.' : 'This card is not loaded yet.';
+  $('note').textContent = card ? 'Green edge: sources agree. Orange edge: they differ. Slide to add double chances where they differ most.' : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : tab === 'acca' ? 'Built by our model from league matches in the next 4 days. Check kick-off times.' : tab === 'past' ? 'Saved coupons and the picks made before kick-off.' : 'This card is not loaded yet.';
   $('src').innerHTML = card ? 'Sources, checked ' + esc(card.checked) + ': ' + Object.entries(card.sources).map(([k,u]) => `<a href="${esc(u)}" rel="noopener">${esc(k)}</a>`).join(', ') + '. ' + esc(card.note || '') + ' Compare with your coupon before paying. 18+.' : '';
 }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
@@ -181,4 +191,63 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.class
 wide.onchange = () => setMenu(false);
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { setMenu(false); enter(); scrollTo({top:0}); }));
 setMenu(false);
+let accas = [];
+function accaView() {
+  const day = d => new Date(Date.now() + d*864e5).toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
+  const pool = matches.filter(m => m.date >= day(0) && m.date <= day(4) && m.over25 !== undefined && has(m.home, m.away, m.league, m.date));
+  const win = m => m.chance['1'] >= m.chance['2'] ? [`${m.home} to win`, m.chance['1']] : [`${m.away} to win`, m.chance['2']];
+  const dc = m => [['1X', m.chance['1'] + m.chance.X], ['X2', m.chance.X + m.chance['2']], ['12', m.chance['1'] + m.chance['2']]].sort((a,b) => b[1] - a[1])[0];
+  accas = [];
+  return [['Safest treble',3,win], ['Five-fold',5,win], ['Double chance five-fold',5,dc],
+    ['Over 2.5 goals four-fold',4,m => ['Over 2.5 goals', m.over25]], ['Both teams to score four-fold',4,m => ['Both teams score', m.btts]],
+    ['Draw treble (long shot)',3,m => ['Draw', m.chance.X]]].map(([name, n, f]) => {
+    const legs = pool.map(m => [m, ...f(m)]).sort((a,b) => b[2] - a[2]).slice(0, n);
+    if (legs.length < n) return '';
+    const p = legs.reduce((v, l) => v * l[2] / 100, 1);
+    accas.push(`${name}\n` + legs.map(([m, tip]) => `${m.home} v ${m.away}: ${tip}`).join('\n'));
+    return `<article class="${p > .2 ? 'agree' : 'split'}"><h3>${name}</h3><ol class="legs">${legs.map(([m, tip, c]) => `<li><b>${esc(tip)}</b> (${+c}%)<br><small>${esc(m.date)}: ${esc(m.home)} v ${esc(m.away)}</small></li>`).join('')}</ol><p>All land: about ${(p*100).toFixed(p < .1 ? 1 : 0)}%. Worth it only if the combined odds beat ${(1/p).toFixed(2)}.</p><button data-copy="${accas.length-1}">Copy</button></article>`;
+  }).join('');
+}
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(accas[b.dataset.copy]); say('Copied.'); } catch { say('Copy not allowed.'); }
+});
+const API = 'https://api.github.com/repos/emmanuelkirui/jackpot-finder/actions/workflows/discover.yml';
+let token = null, busy = false, timer;
+try { token = localStorage.getItem('jfKey'); } catch {}
+function keep(v) { token = v; try { v ? localStorage.setItem('jfKey', v) : localStorage.removeItem('jfKey'); } catch {} }
+function say(msg, spin) {
+  $('toast').textContent = msg; $('toast').className = spin ? 'show spin' : 'show';
+  clearTimeout(timer); if (!spin) timer = setTimeout(() => $('toast').className = '', 6000);
+}
+async function reload() {
+  const [s, g, m, j] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json'].map(get));
+  if (s) cards.slip = s; if (g) cards.mega = g; if (m) matches = m.matches; if (j) past = [...j.editions].reverse();
+  $('list').classList.remove('enter'); clocks(); render();
+}
+async function search() {
+  if (busy) return; busy = true; setMenu(false);
+  try {
+    if (!token) { say('Refreshing…', true); await reload(); say('Latest saved data loaded.'); return; }
+    say('Searching in the background…', true);
+    const headers = {Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json'}, since = Date.now() - 60000;
+    const r = await fetch(API + '/dispatches', {method:'POST', headers, body:'{"ref":"main"}'});
+    if ([401,403,404].includes(r.status)) { keep(null); say('GitHub rejected the token. Tap search to enter a new one.'); return; }
+    if (!r.ok) throw 0;
+    for (let i = 0; i < 30; i++) {
+      await new Promise(done => setTimeout(done, 10000));
+      const run = (await (await fetch(API + '/runs?event=workflow_dispatch&per_page=1', {headers, cache:'no-store'})).json()).workflow_runs?.[0];
+      if (run && Date.parse(run.created_at) > since && run.status === 'completed') {
+        await reload();
+        say(run.conclusion === 'success' ? 'Search finished. New results may take a few minutes.' : 'The search failed on GitHub.');
+        return;
+      }
+    }
+    say('Still running. Check again later.');
+  } catch { say('Could not reach GitHub. Try again.'); }
+  finally { busy = false; }
+}
+$('run').onclick = $('run2').onclick = () => { setMenu(false); token ? search() : $('keybox').showModal(); };
+$('save').onclick = () => { const v = $('tok').value.trim(); if (!v) return; keep(v); $('tok').value = ''; $('keybox').close(); search(); };
+$('skip').onclick = () => { $('keybox').close(); search(); };
 </script></body></html>
