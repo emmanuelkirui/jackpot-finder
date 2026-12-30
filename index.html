@@ -38,7 +38,7 @@ input[type=range]{accent-color:var(--go);vertical-align:middle;width:min(12rem,4
 <div id="src" class="dim"></div>
 </main>
 <footer id="bar" hidden><div class="wrap">
-<label>Double chances: <b id="n">0</b> <input id="dbl" type="range" min="0" max="8" value="0"></label>
+<label>Double chances: <b id="n">0</b> <input id="dbl" type="range" min="0" max="7" value="0"></label>
 <div>Stake <b id="stake"></b>. All correct: about <b id="odds"></b></div>
 <button id="copy">Copy picks</button>
 </div></footer>
@@ -62,15 +62,15 @@ function slipView() {
   const n = +$('dbl').value, doubled = slip.doubleOrder.slice(0, n);
   let chance = 1; const lines = [];
   const cards = slip.games.map((g, i) => {
-    const [home, away, time, a, b, odds, pick, second, model] = g;
+    const [home, away, time, a, b, odds, pick, second, model, c] = g;
     const sel = doubled.includes(i+1) ? K.filter(k => k === pick || k === second).join('') : pick;
     const inv = odds ? odds.map(o => 1/o) : [1,1,1], total = inv[0] + inv[1] + inv[2];
     chance *= inv.reduce((s, v, j) => s + (sel.includes(K[j]) ? v/total : 0), 0);
     lines.push(`${i+1}. ${home} v ${away}: ${sel}`);
     const low = odds && Math.min(...odds), fav = odds && odds.filter(o => o === low).length === 1 ? K[odds.indexOf(low)] : null;
-    const agree = a.includes(pick) && b.includes(pick) && (!fav || fav === pick);
+    const agree = a.includes(pick) && b.includes(pick) && c.includes(pick) && (!fav || fav === pick);
     if (!has(home, away, time, agree ? 'agree' : 'split')) return '';
-    return `<article class="${agree?'agree':'split'}"><small>${i+1}. ${esc(time)}. ${agree?'Sources agree':'Sources split'}</small><h3>${esc(home)} v ${esc(away)}</h3>${boxes(sel, odds?.map(o => o.toFixed(2)))}<small>GoalGoalTips: ${esc(a)}. Supatips: ${esc(b)}.${model ? ` Our model (home/draw/away %): ${esc(model)}.` : ''}${odds ? '' : ' No odds listed.'}</small></article>`;
+    return `<article class="${agree?'agree':'split'}"><small>${i+1}. ${esc(time)}. ${agree?'Sources agree':'Sources split'}</small><h3>${esc(home)} v ${esc(away)}</h3>${boxes(sel, odds?.map(o => o.toFixed(2)))}<small>GoalGoalTips: ${esc(a)}. Supatips: ${esc(b)}. Betarazi: ${esc(c)}.${model ? ` Our model (home/draw/away %): ${esc(model)}.` : ''}${odds ? '' : ' No odds listed.'}</small></article>`;
   }).join('');
   text = lines.join('\n');
   $('n').textContent = n;
@@ -97,7 +97,7 @@ function render() {
   $('bar').hidden = !(tab === 'slip' && slip);
   $('note').textContent = tab === 'slip' ? 'Green edge: tipsters and odds agree. Orange edge: they differ. Slide to add double chances where they differ most.'
     : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : 'Saved coupons and the picks made before kick-off.';
-  $('src').innerHTML = tab === 'slip' && slip ? 'Sources, checked ' + esc(slip.checked) + ': ' + Object.entries(slip.sources).map(([k,u]) => `<a href="${esc(u)}" rel="noopener">${esc(k)}</a>`).join(', ') + '. Compare with your coupon before paying. 18+.' : '';
+  $('src').innerHTML = tab === 'slip' && slip ? 'Sources, checked ' + esc(slip.checked) + ': ' + Object.entries(slip.sources).map(([k,u]) => `<a href="${esc(u)}" rel="noopener">${esc(k)}</a>`).join(', ') + '. ' + esc(slip.note || '') + ' Compare with your coupon before paying. 18+.' : '';
 }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   tab = b.dataset.t;
