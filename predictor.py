@@ -14,7 +14,7 @@ SCHEDULE = "https://raw.githubusercontent.com/openfootball/football.json/master/
 LEAGUES = {"premier-league": "en.1", "la-liga": "es.1", "serie-a": "it.1", "bundesliga": "de.1", "ligue-1": "fr.1"}
 SEASONS = ("2526", "2627")  # update every August, with SCHEDULE
 ALIAS = {"manchester city": "Man City", "manchester united": "Man United", "nottingham": "Nott'm Forest",
-         "wolverhampton": "Wolves", "athletic": "Ath Bilbao", "atletico": "Ath Madrid", "espanyol": "Espanol",
+         "wolverhampton": "Wolves", "athletic club": "Ath Bilbao", "atletico": "Ath Madrid", "espanyol": "Espanol",
          "internazionale": "Inter", "paris saint germain": "Paris SG", "lyonnais": "Lyon", "brestois": "Brest", "rennais": "Rennes"}
 
 @lru_cache(maxsize=None)

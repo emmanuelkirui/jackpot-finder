@@ -67,7 +67,21 @@ def read(name, default):
     path = Path(f"data/{name}.json")
     return json.loads(path.read_text()) if path.exists() else default
 
+def league_for(home, away):
+    """Name the league when both teams play in it this season."""
+    for name in list(DIV)[:12]:
+        teams = {t for g in load(DIV[name]) if g[0] >= date(2026, 7, 1) for t in g[1:3]}
+        h, a = find(home, teams), find(away, teams)
+        if h and a and h != a:
+            return name
+
 def main():
+    for n in ("slip", "mega"):
+        card = read(n, None)
+        if card and any("league" not in g for g in card["games"]):
+            for g in card["games"]:
+                g["league"] = g.get("league") or league_for(g["h"], g["a"])
+            Path(f"data/{n}.json").write_text(json.dumps(card, ensure_ascii=False))
     cards = [g for n in ("slip", "mega") for g in read(n, {"games": []})["games"]]
     rows = [(g["h"], g["a"], g.get("league")) for g in cards]
     league_of = {(h, a): lg for h, a, lg in rows}

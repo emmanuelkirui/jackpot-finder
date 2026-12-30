@@ -37,30 +37,57 @@ def card(title, prize, closes, sources, rows, note=""):
     return {"title": title, "prize": prize, "closes": closes, "checked": f"{datetime.now(EAT):%d %b %Y}",
             "sources": sources, "note": note, "games": games, "doubleOrder": order}
 
-def read(kind, size):
-    url = f"https://twiga.ke/sportpesa-{kind}-jackpot-prediction/"
-    soup = BeautifulSoup(get(url).text, "html.parser")
-    rows, first = [], None
-    for li in soup.find_all("li"):
-        x = list(li.stripped_strings)
-        if "vs" not in x:
+def parse(html, size):
+    """Read a numbered coupon from the page's text, whatever tags it uses."""
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style"]):
+        tag.decompose()
+    x = [part for s in soup.stripped_strings for part in re.split(r"\s+(vs)\s+", s) if part]
+    rows = {}
+    for v in range(1, len(x) - 1):
+        if x[v].lower() != "vs":
             continue
-        text, v = " ".join(x), x.index("vs")
-        when = re.search(r"(\d{1,2} \w{3}) (\d\d:\d\d)", text)
-        odds = [float(s) for s in x[v:] if re.fullmatch(r"\d+\.\d\d", s)][:3]
+        before = x[max(v - 9, 0):v - 1]
+        when = re.findall(r"(\d{1,2} [A-Z][a-z]{2})\D*?(\d\d:\d\d)", " ".join(before))
+        odds = [float(t) for t in x[v + 2:v + 16] if re.fullmatch(r"\d+\.\d\d", t)][:3]
         if not when or len(odds) != 3:
             continue
+        num = next((int(t.rstrip(".")) for t in reversed(before) if re.fullmatch(r"\d{1,2}\.?", t)), len(rows) + 1)
         now = datetime.now(EAT)
-        d = datetime.strptime(f"{when[1]} {now.year} {when[2]}", "%d %b %Y %H:%M").replace(tzinfo=EAT)
+        d = datetime.strptime(f"{when[-1][0]} {now.year} {when[-1][1]}", "%d %b %Y %H:%M").replace(tzinfo=EAT)
         if d < now - timedelta(days=30):
             d = d.replace(year=d.year + 1)
-        first = first or d
-        rows.append((x[v - 1], x[v + 1], f"{d:%a %d %b %H:%M}", odds, {}))
-    prize = re.search(r"Jackpot prize (KES [\d,]+)", soup.get_text(" ", strip=True))
-    if len(rows) != size:
-        raise ValueError(f"read {len(rows)} of {size} matches")
-    return card(f"{kind.title()} Jackpot", prize[1] if prize else "", first.isoformat(), {"Twiga Tips (fixtures and odds)": url},
-                rows, "Loaded automatically: SportPesa odds and our model only, no tipster comparison yet.")
+        rows.setdefault(num, (x[v - 1], x[v + 1], d, odds))
+    if any(n not in rows for n in range(1, size + 1)):
+        i = next((i for i, t in enumerate(x) if t.lower() == "vs" or re.search(r"\d\d:\d\d", t)), 0)
+        raise ValueError(f"read {len(rows)} of {size}; {len(x)} text pieces; sample {x[max(i - 8, 0):i + 16]}")
+    text = soup.get_text(" ", strip=True)
+    prize = re.search(r"(?:KES|KSh)\.? ?[\d,]{6,}", text)
+    return [rows[n] for n in range(1, size + 1)], prize[0] if prize else ""
+
+def read(kind, size):
+    url = f"https://twiga.ke/sportpesa-{kind}-jackpot-prediction/"
+    rows, prize = parse(get(url).text, size)
+    new = card(f"{kind.title()} Jackpot", prize, min(r[2] for r in rows).isoformat(), {"Twiga Tips (fixtures and odds)": url},
+               [(h, a, f"{d:%a %H:%M}", odds, {}) for h, a, d, odds in rows],
+               "Loaded automatically: SportPesa odds and our model only, no tipster comparison yet.")
+    for g, r in zip(new["games"], rows):
+        g["kickoff"] = r[2].isoformat()
+    return new
+
+def remember(kind, new):
+    """Save the picks before kick-off so History can score them."""
+    path = Path("data/jackpots.json")
+    db = json.loads(path.read_text()) if path.exists() else {"editions": []}
+    key, at = f"{kind}-{new['closes'][:10]}", datetime.now(EAT).isoformat(timespec="seconds")
+    if any(e["id"] == key for e in db["editions"]):
+        return
+    fixtures = [{"home": g["h"], "away": g["a"], "kickoff": g["kickoff"], "competition": "", "verified": False,
+                 "result": None, "score": None} for g in new["games"]]
+    db["editions"].append({"id": key, "type": kind, "tier": "auto", "discovered": at, "updated": at, "fixtures": fixtures,
+                           "sources": [{"url": u, "at": at} for u in new["sources"].values()],
+                           "predictions": {"made": at, "picks": [g["pick"] for g in new["games"]]}})
+    path.write_text(json.dumps(db, indent=1, ensure_ascii=False))
 
 def main():
     status = {}
@@ -69,13 +96,17 @@ def main():
         try:
             new = read(kind, size)
             old = json.loads(path.read_text()) if path.exists() else None
-            same = old and datetime.fromisoformat(old["closes"]) >= datetime.fromisoformat(new["closes"])
-            if not same and datetime.fromisoformat(new["closes"]) > datetime.now(EAT):
+            closes = datetime.fromisoformat(new["closes"])
+            replace = closes > datetime.now(EAT) and (not old or closes > datetime.fromisoformat(old["closes"]) + timedelta(hours=24))
+            if replace:
                 path.write_text(json.dumps(new, ensure_ascii=False))
-            status[kind] = f"read {size} matches, " + ("same card kept" if same else "checked")
+                remember(kind, new)
+            first, last = new["games"][0], new["games"][-1]
+            status[kind] = (f"read {size}: {first['h']} v {first['a']} ... {last['h']} v {last['a']}, closes {new['closes']}; "
+                            + ("NEW card loaded" if replace else "current card kept"))
         except Exception as error:
-            status[kind] = f"failed: {error}"
-    Path("data/auto_status.json").write_text(json.dumps(status))
+            status[kind] = f"failed: {error}"[:700]
+    Path("data/auto_status.json").write_text(json.dumps(status, ensure_ascii=False))
     print(status)
 
 if __name__ == "__main__":
