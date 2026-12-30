@@ -62,6 +62,8 @@ button:active{scale:.96}
 @keyframes turn{to{rotate:360deg}}
 dialog{width:min(24rem,92vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}dialog::backdrop{background:#000a}
 dialog input{width:100%;font:inherit;min-height:44px;margin-bottom:.75rem}dialog div{display:flex;flex-wrap:wrap;gap:.5rem}
+.badge{display:inline-block;vertical-align:middle;font:600 .72rem/1.5 Barlow,system-ui,sans-serif;color:#fff;border-radius:99px;padding:0 .55rem;white-space:nowrap}
+.epl{background:#4b1f6f}.efl{background:#1d4e89}.sco{background:#14285c}.esp{background:#b23a1e}.fra{background:#0b6e8f}.por{background:#12663a}.sau{background:#0f5c4d}.ita{background:#1667b7}.ger{background:#9f1d2c}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -94,6 +96,9 @@ const RAW = 'https://raw.githubusercontent.com/emmanuelkirui/jackpot-finder/main
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
+const LG = {'premier-league':'Premier League', 'la-liga':'La Liga', 'serie-a':'Serie A', bundesliga:'Bundesliga', 'ligue-1':'Ligue 1'};
+const TONE = [['Scottish','sco'], ['Saudi','sau'], ['La Liga','esp'], ['Segunda Div','esp'], ['Ligue','fra'], ['Portugal','por'], ['Primeira','por'], ['Serie','ita'], ['Bundesliga','ger'], ['Premier','epl']];
+const badge = l => { if (!l) return ''; const n = LG[l] || l, t = TONE.find(x => n.includes(x[0])); return `<span class="badge ${t ? t[1] : 'efl'}">${esc(n)}</span>`; };
 let cards = {}, matches = [], past = [], tab = 'slip', text = '';
 
 async function get(name) {
@@ -113,8 +118,8 @@ function slipView(s) {
     const inv = g.odds.map(o => 1/o), total = inv[0] + inv[1] + inv[2];
     chance *= inv.reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v/total : 0), 0);
     lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
-    if (!has(g.h, g.a, g.t, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small><h3>${esc(g.h)} v ${esc(g.a)}</h3>${boxes(sel, g.odds.map(o => o.toFixed(2)))}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
+    if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${boxes(sel, g.odds.map(o => o.toFixed(2)))}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
@@ -124,8 +129,8 @@ function slipView(s) {
 }
 const matchView = () => {
   const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
-  return matches.filter(m => m.date >= today && has(m.home, m.away, m.league, m.date)).map(m =>
-    `<article><small>${esc(m.date)}. ${esc(m.league)}</small><h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}</article>`).join('');
+  return matches.filter(m => m.date >= today && has(m.home, m.away, m.league, LG[m.league], m.date)).map(m =>
+    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}</article>`).join('');
 };
 const pastView = () => past.map(e => {
   const p = e.predictions?.picks || [], graded = e.fixtures.filter((f,i) => f.result && p[i]);
@@ -194,7 +199,7 @@ setMenu(false);
 let accas = [];
 function accaView() {
   const day = d => new Date(Date.now() + d*864e5).toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
-  const pool = matches.filter(m => m.date >= day(0) && m.date <= day(4) && m.over25 !== undefined && has(m.home, m.away, m.league, m.date));
+  const pool = matches.filter(m => m.date >= day(0) && m.date <= day(4) && m.over25 !== undefined && has(m.home, m.away, m.league, LG[m.league], m.date));
   const win = m => m.chance['1'] >= m.chance['2'] ? [`${m.home} to win`, m.chance['1']] : [`${m.away} to win`, m.chance['2']];
   const dc = m => [['1X', m.chance['1'] + m.chance.X], ['X2', m.chance.X + m.chance['2']], ['12', m.chance['1'] + m.chance['2']]].sort((a,b) => b[1] - a[1])[0];
   accas = [];
@@ -205,7 +210,7 @@ function accaView() {
     if (legs.length < n) return '';
     const p = legs.reduce((v, l) => v * l[2] / 100, 1);
     accas.push(`${name}\n` + legs.map(([m, tip]) => `${m.home} v ${m.away}: ${tip}`).join('\n'));
-    return `<article class="${p > .2 ? 'agree' : 'split'}"><h3>${name}</h3><ol class="legs">${legs.map(([m, tip, c]) => `<li><b>${esc(tip)}</b> (${+c}%)<br><small>${esc(m.date)}: ${esc(m.home)} v ${esc(m.away)}</small></li>`).join('')}</ol><p>All land: about ${(p*100).toFixed(p < .1 ? 1 : 0)}%. Worth it only if the combined odds beat ${(1/p).toFixed(2)}.</p><button data-copy="${accas.length-1}">Copy</button></article>`;
+    return `<article class="${p > .2 ? 'agree' : 'split'}"><h3>${name}</h3><ol class="legs">${legs.map(([m, tip, c]) => `<li><b>${esc(tip)}</b> (${+c}%)<br><small>${esc(m.date)}: ${esc(m.home)} v ${esc(m.away)}</small> ${badge(m.league)}</li>`).join('')}</ol><p>All land: about ${(p*100).toFixed(p < .1 ? 1 : 0)}%. Worth it only if the combined odds beat ${(1/p).toFixed(2)}.</p><button data-copy="${accas.length-1}">Copy</button></article>`;
   }).join('');
 }
 $('list').addEventListener('click', async e => {
