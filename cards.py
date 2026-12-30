@@ -59,8 +59,8 @@ def parse(html, size):
             d = d.replace(year=d.year + 1)
         rows.setdefault(num, (x[v - 1], x[v + 1], d, odds))
     if any(n not in rows for n in range(1, size + 1)):
-        i = next((i for i, t in enumerate(x) if t.lower() == "vs" or re.search(r"\d\d:\d\d", t)), 0)
-        raise ValueError(f"read {len(rows)} of {size}; {len(x)} text pieces; sample {x[max(i - 8, 0):i + 16]}")
+        i = next((i for i, t in enumerate(x) if t.startswith(("Aston", "Falkirk"))), 0)
+        raise ValueError(f"read {len(rows)} of {size}; {len(x)} text pieces; sample {x[max(i - 6, 0):i + 34]}")
     text = soup.get_text(" ", strip=True)
     prize = re.search(r"(?:KES|KSh)\.? ?[\d,]{6,}", text)
     return [rows[n] for n in range(1, size + 1)], prize[0] if prize else ""
