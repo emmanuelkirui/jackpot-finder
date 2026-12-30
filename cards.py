@@ -49,7 +49,7 @@ def parse(html, size):
             continue
         before = x[max(v - 9, 0):v - 1]
         when = re.findall(r"(\d{1,2} [A-Z][a-z]{2})\D*?(\d\d:\d\d)", " ".join(before))
-        odds = [float(t) for t in x[v + 2:v + 16] if re.fullmatch(r"\d+\.\d\d", t)][:3]
+        odds = [float(t) for t in re.findall(r"\d+\.\d\d", " ".join(x[v + 2:v + 12]))][:3]
         if not when or len(odds) != 3:
             continue
         num = next((int(t.rstrip(".")) for t in reversed(before) if re.fullmatch(r"\d{1,2}\.?", t)), len(rows) + 1)
@@ -59,7 +59,7 @@ def parse(html, size):
             d = d.replace(year=d.year + 1)
         rows.setdefault(num, (x[v - 1], x[v + 1], d, odds))
     if any(n not in rows for n in range(1, size + 1)):
-        i = next((i for i, t in enumerate(x) if t.startswith(("Aston", "Falkirk"))), 0)
+        i = next((i for i, t in enumerate(x) if t.lower() == "vs"), 0)
         raise ValueError(f"read {len(rows)} of {size}; {len(x)} text pieces; sample {x[max(i - 6, 0):i + 34]}")
     text = soup.get_text(" ", strip=True)
     prize = re.search(r"(?:KES|KSh)\.? ?[\d,]{6,}", text)
