@@ -399,7 +399,7 @@
    }
   }
  ],
- "last_run": "2026-12-30T22:23:46+03:00",
+ "last_run": "2026-12-30T23:03:57+03:00",
  "log": [
   "Official feed: failed (unreachable or disallowed by robots.txt: https://jackpot-offer-api.ke.sportpesa.com/api/jackpots/active)",
   "Web search: failed (BRAVE_API_KEY not set)",
