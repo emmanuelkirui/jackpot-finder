@@ -22,6 +22,8 @@ jobs:
         continue-on-error: true
       - run: python cards.py
         continue-on-error: true
+      - run: python form.py
+        continue-on-error: true
       - run: |
           git config user.name jackpot-bot
           git config user.email actions@users.noreply.github.com

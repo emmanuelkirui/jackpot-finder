@@ -64,6 +64,11 @@ dialog{width:min(24rem,92vw);background:var(--card);color:var(--ink);border:1px 
 dialog input{width:100%;font:inherit;min-height:44px;margin-bottom:.75rem}dialog div{display:flex;flex-wrap:wrap;gap:.5rem}
 .badge{display:inline-block;vertical-align:middle;font:600 .72rem/1.5 Barlow,system-ui,sans-serif;color:#fff;border-radius:99px;padding:0 .55rem;white-space:nowrap}
 .epl{background:#4b1f6f}.efl{background:#1d4e89}.sco{background:#14285c}.esp{background:#b23a1e}.fra{background:#0b6e8f}.por{background:#12663a}.sau{background:#0f5c4d}.ita{background:#1667b7}.ger{background:#9f1d2c}
+.form{margin:.6rem 0}.fr{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2rem;gap:.4rem;align-items:center;font-size:.85rem;padding:.2rem .35rem;border-radius:6px}
+.fr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr b{text-align:right}.fr.best{background:#0b7a4b2e;font-weight:600}
+.f{display:inline-grid;place-items:center;width:1.2rem;height:1.2rem;margin-left:2px;border-radius:4px;color:#fff;font:700 .7rem Barlow,system-ui,sans-serif}
+.f.W{background:#0b7a4b}.f.D{background:#6b7280}.f.L{background:#b3261e}
+details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -96,6 +101,14 @@ const RAW = 'https://raw.githubusercontent.com/emmanuelkirui/jackpot-finder/main
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
+let forms = {};
+const form = (h, a) => {
+  const f = forms[`${h}|${a}`]; if (!f) return '';
+  const pts = l => l.reduce((s, x) => s + (x.r === 'W' ? 3 : x.r === 'D' ? 1 : 0), 0), ph = pts(f.h), pa = pts(f.a);
+  const row = (n, l, p, best) => `<div class="fr ${best ? 'best' : ''}"><span>${esc(n)}</span><span>${[...l].reverse().map(x => `<i class="f ${esc(x.r)}">${esc(x.r)}</i>`).join('')}</span><b>${p} pts</b></div>`;
+  const past = (n, l) => `<p><b>${esc(n)}</b><br>${l.map(x => `${esc(x.d)} ${x.at === 'H' ? 'v' : 'at'} ${esc(x.v)}: ${esc(x.s)} (${esc(x.r)})`).join('<br>')}</p>`;
+  return `<div class="form">${row(h, f.h, ph, ph > pa)}${row(a, f.a, pa, pa > ph)}<details><summary>Past results</summary>${past(h, f.h)}${past(a, f.a)}${f.h2h.length ? `<p><b>Head to head</b><br>${f.h2h.map(esc).join('<br>')}</p>` : ''}</details></div>`;
+};
 const LG = {'premier-league':'Premier League', 'la-liga':'La Liga', 'serie-a':'Serie A', bundesliga:'Bundesliga', 'ligue-1':'Ligue 1'};
 const TONE = [['Scottish','sco'], ['Saudi','sau'], ['La Liga','esp'], ['Segunda Div','esp'], ['Ligue','fra'], ['Portugal','por'], ['Primeira','por'], ['Serie','ita'], ['Bundesliga','ger'], ['Premier','epl']];
 const badge = l => { if (!l) return ''; const n = LG[l] || l, t = TONE.find(x => n.includes(x[0])); return `<span class="badge ${t ? t[1] : 'efl'}">${esc(n)}</span>`; };
@@ -119,7 +132,7 @@ function slipView(s) {
     chance *= inv.reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v/total : 0), 0);
     lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${boxes(sel, g.odds.map(o => o.toFixed(2)))}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${boxes(sel, g.odds.map(o => o.toFixed(2)))}${form(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
@@ -130,14 +143,14 @@ function slipView(s) {
 const matchView = () => {
   const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
   return matches.filter(m => m.date >= today && has(m.home, m.away, m.league, LG[m.league], m.date)).map(m =>
-    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}</article>`).join('');
+    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}${form(m.home, m.away)}</article>`).join('');
 };
 const pastView = () => past.map(e => {
   const p = e.predictions?.picks || [], graded = e.fixtures.filter((f,i) => f.result && p[i]);
   const hits = e.fixtures.filter((f,i) => f.result && p[i]?.includes(f.result)).length;
   const state = e.fixtures.every(f => f.result) ? 'played' : 'upcoming or awaiting results';
   if (!has(e.id, e.type, state, e.discovered, ...e.fixtures.flatMap(f => [f.home, f.away, f.kickoff]))) return '';
-  return `<article><h3>${e.type === 'mega' ? 'Mega' : 'Midweek'} Jackpot, ${esc(e.fixtures[0].kickoff.slice(0,10))}</h3><small>${e.fixtures.length} fixtures, ${state}. Found ${esc(e.discovered.slice(0,10))}, updated ${esc(e.updated.slice(0,10))}. ${graded.length ? `Picks covered ${hits} of ${graded.length}.` : 'Not graded yet.'}</small><ol>${e.fixtures.map((f,i) => `<li>${esc(f.home)} v ${esc(f.away)}: ${esc(p[i] || 'no pick')}${f.result ? `, result ${esc(f.result)}` : ''}</li>`).join('')}</ol></article>`;
+  return `<article><h3>${e.type === 'mega' ? 'Mega' : 'Midweek'} Jackpot, ${esc(e.fixtures[0].kickoff.slice(0,10))}</h3><small>${e.fixtures.length} fixtures, ${state}. Found ${esc(e.discovered.slice(0,10))}, updated ${esc(e.updated.slice(0,10))}. ${graded.length ? `Picks covered ${hits} of ${graded.length}.` : 'Not graded yet.'}</small><ol>${e.fixtures.map((f,i) => `<li>${esc(f.home)} v ${esc(f.away)}: ${esc(p[i] || 'no pick')}${f.result ? `, ${esc(f.score)} ${p[i]?.includes(f.result) ? '✓' : '✗'}` : ''}</li>`).join('')}</ol></article>`;
 }).join('');
 
 function render() {
@@ -166,7 +179,7 @@ $('copy').onclick = async () => {
   setTimeout(() => $('copy').textContent = 'Copy picks', 2000);
 };
 (async () => {
-  const [s, g, m, j] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json'].map(get));
+  const [s, g, m, j, fm] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json','form.json'].map(get)); if (fm) forms = fm.games;
   cards = {slip: s, mega: g}; matches = m?.matches || []; past = [...(j?.editions || [])].reverse();
   if (s && Date.now() > Date.parse(s.closes) && g) document.querySelector('[data-t=mega]').click(); else { render(); enter(); }
   clocks(); setInterval(clocks, 30000);
@@ -236,7 +249,7 @@ function say(msg, spin) {
   clearTimeout(timer); if (!spin) timer = setTimeout(() => $('toast').className = '', 6000);
 }
 async function reload() {
-  const [s, g, m, j] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json'].map(get));
+  const [s, g, m, j, fm] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json','form.json'].map(get)); if (fm) forms = fm.games;
   if (s) cards.slip = s; if (g) cards.mega = g; if (m) matches = m.matches; if (j) past = [...j.editions].reverse();
   $('list').classList.remove('enter'); clocks(); render();
 }
