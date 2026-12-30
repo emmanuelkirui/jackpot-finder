@@ -27,10 +27,47 @@ small,.dim{color:var(--dim)}a{color:inherit;overflow-wrap:anywhere}
 footer{position:sticky;bottom:0;background:var(--card);border-top:3px solid var(--go);padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom,0px))}
 footer .wrap{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;align-items:center;justify-content:space-between}
 input[type=range]{accent-color:var(--go);vertical-align:middle;width:min(12rem,42vw)}
+header{background:linear-gradient(120deg,#0e3b2a,#1a7a50,#0e3b2a);background-size:220% 100%;animation:sheen 9s ease-in-out infinite alternate}
+header .wrap{padding-right:4.5rem}
+@keyframes sheen{to{background-position:100% 0}}
+#menu{position:fixed;top:calc(.75rem + env(safe-area-inset-top,0px));right:.75rem;z-index:40;width:48px;height:48px;padding:0;background:#0e3b2a;border-color:#ffffff55;box-shadow:0 4px 14px #0005}
+#menu span{position:absolute;left:12px;width:22px;height:2px;border-radius:2px;background:#fff;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+#menu span:nth-child(1){top:15px}#menu span:nth-child(2){top:22px}#menu span:nth-child(3){top:29px}
+.open #menu span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.open #menu span:nth-child(2){transform:scaleX(0);opacity:0}
+.open #menu span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+#veil{position:fixed;inset:0;z-index:20;background:#0009;backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:.35s}
+.open #veil{opacity:1;visibility:visible}
+body.open{overflow:hidden}
+#side{position:fixed;inset:0 0 0 auto;z-index:30;width:min(18rem,84vw);display:flex;flex-direction:column;gap:.6rem;overflow-y:auto;color:#fff;background:linear-gradient(160deg,#11492f,#06170f);padding:calc(4.75rem + env(safe-area-inset-top,0px)) .9rem calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(105%);transition:transform .55s cubic-bezier(.22,1.15,.36,1)}
+.open #side{transform:none;box-shadow:-12px 0 40px #0008}
+#side>*{flex:none;opacity:0;transform:translateX(40px);transition:opacity .35s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.open #side>*{opacity:1;transform:none;transition-delay:calc(var(--i)*65ms + 100ms)}
+#side button,#side a{font:600 1.05rem Barlow,system-ui,sans-serif;text-align:left;text-decoration:none;color:#fff;background:#ffffff0d;border:1px solid #ffffff26;border-radius:10px;padding:.7rem .9rem}
+#side button[aria-pressed=true]{background:var(--go);border-color:#7ee2b4}
+#side small{display:block;color:#cfe9dc;font-weight:400}
+button:active{scale:.96}
+#stake{display:inline-block}
+.enter article{animation:rise .55s cubic-bezier(.22,1,.36,1) backwards}
+.enter .boxes .on{animation:pop .5s .3s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.94)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@media(hover:hover){article{transition:translate .2s,box-shadow .2s}article:hover{translate:0 -4px;box-shadow:0 10px 24px #0002}}
+@media(min-width:1100px){body{padding-right:17rem}#menu,#veil{display:none}#side{width:17rem;transform:none;padding-top:1.25rem}#side>*{opacity:1;transform:none}header .wrap{padding-right:.75rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
+<div id="veil"></div>
+<aside id="side" aria-label="Main menu">
+<h2 style="--i:0">Jackpot finder</h2>
+<button style="--i:1" data-t="slip" aria-pressed="true">Midweek (13)<small id="c1"></small></button>
+<button style="--i:2" data-t="mega" aria-pressed="false">Mega (17)<small id="c2"></small></button>
+<button style="--i:3" data-t="matches" aria-pressed="false">All matches</button>
+<button style="--i:4" data-t="past" aria-pressed="false">History</button>
+<a style="--i:5" href="https://github.com/emmanuelkirui/jackpot-finder/actions/workflows/discover.yml">Run a new search</a>
+</aside>
 <header><div class="wrap"><h1 id="title">Jackpot finder</h1><div id="sub">Loading…</div></div></header>
 <main>
-<nav aria-label="Views"><button data-t="slip" aria-pressed="true">Midweek (13)</button><button data-t="mega" aria-pressed="false">Mega (17)</button><button data-t="matches" aria-pressed="false">All matches</button><button data-t="past" aria-pressed="false">History</button></nav>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
 <div class="grid" id="list"></div>
@@ -103,7 +140,11 @@ document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
   render();
 });
-$('q').oninput = $('dbl').oninput = render;
+$('q').oninput = () => { $('list').classList.remove('enter'); render(); };
+$('dbl').oninput = () => {
+  $('list').classList.remove('enter'); render();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('stake').animate([{transform:'scale(1.4)'},{transform:'none'}], {duration:300, easing:'ease-out'});
+};
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; }
   catch { $('copy').textContent = 'Copy not allowed'; }
@@ -112,6 +153,32 @@ $('copy').onclick = async () => {
 (async () => {
   const [s, g, m, j] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json'].map(get));
   cards = {slip: s, mega: g}; matches = m?.matches || []; past = [...(j?.editions || [])].reverse();
-  if (s && Date.now() > Date.parse(s.closes) && g) document.querySelector('[data-t=mega]').click(); else render();
+  if (s && Date.now() > Date.parse(s.closes) && g) document.querySelector('[data-t=mega]').click(); else { render(); enter(); }
+  clocks(); setInterval(clocks, 30000);
 })();
+function enter() {
+  [...$('list').children].forEach((c, i) => c.style.animationDelay = Math.min(i, 10) * 55 + 'ms');
+  $('list').classList.add('enter');
+}
+function clocks() {
+  for (const [k, id] of [['slip','c1'], ['mega','c2']]) {
+    if (!cards[k]) continue;
+    const m = (Date.parse(cards[k].closes) - Date.now()) / 6e4;
+    $(id).textContent = m > 0 ? `Closes in ${m >= 1440 ? Math.floor(m/1440) + 'd ' : ''}${Math.floor(m/60) % 24}h ${Math.floor(m % 60)}m` : 'Started';
+  }
+}
+const wide = matchMedia('(min-width:1100px)');
+function setMenu(open) {
+  open = open && !wide.matches;
+  document.body.classList.toggle('open', open);
+  $('menu').setAttribute('aria-expanded', open);
+  $('side').inert = !open && !wide.matches;
+  document.querySelector('main').inert = $('bar').inert = open;
+}
+$('menu').onclick = () => setMenu(!document.body.classList.contains('open'));
+$('veil').onclick = () => setMenu(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('open')) { setMenu(false); $('menu').focus(); } });
+wide.onchange = () => setMenu(false);
+document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { setMenu(false); enter(); scrollTo({top:0}); }));
+setMenu(false);
 </script></body></html>
