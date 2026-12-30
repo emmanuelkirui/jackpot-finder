@@ -25,7 +25,7 @@ def build(rows):
                 score[k] += 1 / len(v)
         pick, second = sorted(K, key=lambda k: (-score[k], odds[K.index(k)]))[:2]
         agree = fav == pick and all(v == pick for v in filter(None, votes))
-        order.append((agree, score[pick] / sum(score.values()), low[1] - low[0], i))
+        order.append((agree, score[pick] / (sum(score.values()) or 1), low[1] - low[0], i))
         shown = dict(tips)
         if model:
             shown["Our model"] = model["top"]
