@@ -30,7 +30,7 @@ input[type=range]{accent-color:var(--go);vertical-align:middle;width:min(12rem,4
 </style></head><body>
 <header><div class="wrap"><h1 id="title">Jackpot finder</h1><div id="sub">Loading…</div></div></header>
 <main>
-<nav aria-label="Views"><button data-t="slip" aria-pressed="true">This jackpot</button><button data-t="matches" aria-pressed="false">All matches</button><button data-t="past" aria-pressed="false">History</button></nav>
+<nav aria-label="Views"><button data-t="slip" aria-pressed="true">Midweek (13)</button><button data-t="mega" aria-pressed="false">Mega (17)</button><button data-t="matches" aria-pressed="false">All matches</button><button data-t="past" aria-pressed="false">History</button></nav>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
 <div class="grid" id="list"></div>
@@ -47,7 +47,7 @@ const RAW = 'https://raw.githubusercontent.com/emmanuelkirui/jackpot-finder/main
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
-let slip = null, matches = [], past = [], tab = 'slip', text = '';
+let cards = {}, matches = [], past = [], tab = 'slip', text = '';
 
 async function get(name) {
   for (const base of [RAW, 'data/']) {
@@ -58,25 +58,22 @@ async function get(name) {
 const has = (...v) => v.join(' ').toLowerCase().includes($('q').value.toLowerCase().trim());
 const boxes = (on, under) => `<div class="boxes">${K.map((k,i) => `<span class="${on.includes(k)?'on':''}">${k}<i>${esc(under?.[i] ?? '')}</i></span>`).join('')}</div>`;
 
-function slipView() {
-  const n = +$('dbl').value, doubled = slip.doubleOrder.slice(0, n);
+function slipView(s) {
+  const n = +$('dbl').value, doubled = s.doubleOrder.slice(0, n);
   let chance = 1; const lines = [];
-  const cards = slip.games.map((g, i) => {
-    const [home, away, time, a, b, odds, pick, second, model, c] = g;
-    const sel = doubled.includes(i+1) ? K.filter(k => k === pick || k === second).join('') : pick;
-    const inv = odds ? odds.map(o => 1/o) : [1,1,1], total = inv[0] + inv[1] + inv[2];
-    chance *= inv.reduce((s, v, j) => s + (sel.includes(K[j]) ? v/total : 0), 0);
-    lines.push(`${i+1}. ${home} v ${away}: ${sel}`);
-    const low = odds && Math.min(...odds), fav = odds && odds.filter(o => o === low).length === 1 ? K[odds.indexOf(low)] : null;
-    const agree = a.includes(pick) && b.includes(pick) && c.includes(pick) && (!fav || fav === pick);
-    if (!has(home, away, time, agree ? 'agree' : 'split')) return '';
-    return `<article class="${agree?'agree':'split'}"><small>${i+1}. ${esc(time)}. ${agree?'Sources agree':'Sources split'}</small><h3>${esc(home)} v ${esc(away)}</h3>${boxes(sel, odds?.map(o => o.toFixed(2)))}<small>GoalGoalTips: ${esc(a)}. Supatips: ${esc(b)}. Betarazi: ${esc(c)}.${model ? ` Our model (home/draw/away %): ${esc(model)}.` : ''}${odds ? '' : ' No odds listed.'}</small></article>`;
+  const html = s.games.map((g, i) => {
+    const sel = doubled.includes(i+1) ? K.filter(k => k === g.pick || k === g.second).join('') : g.pick;
+    const inv = g.odds.map(o => 1/o), total = inv[0] + inv[1] + inv[2];
+    chance *= inv.reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v/total : 0), 0);
+    lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
+    if (!has(g.h, g.a, g.t, g.agree ? 'agree' : 'split')) return '';
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small><h3>${esc(g.h)} v ${esc(g.a)}</h3>${boxes(sel, g.odds.map(o => o.toFixed(2)))}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
   }).join('');
-  text = lines.join('\n');
+  text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
   $('stake').textContent = 'KSh ' + (99 * 2 ** n).toLocaleString('en-KE');
   $('odds').textContent = '1 in ' + Math.round(1 / chance).toLocaleString('en-KE');
-  return cards;
+  return html;
 }
 const matchView = () => {
   const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
@@ -92,12 +89,14 @@ const pastView = () => past.map(e => {
 }).join('');
 
 function render() {
-  const view = tab === 'slip' ? (slip ? slipView() : '') : tab === 'matches' ? matchView() : pastView();
+  const card = cards[tab], coupon = tab === 'slip' || tab === 'mega';
+  const view = coupon ? (card ? slipView(card) : '') : tab === 'matches' ? matchView() : pastView();
   $('list').innerHTML = view || '<p>Nothing to show. Clear the search or run a new search.</p>';
-  $('bar').hidden = !(tab === 'slip' && slip);
-  $('note').textContent = tab === 'slip' ? 'Green edge: tipsters and odds agree. Orange edge: they differ. Slide to add double chances where they differ most.'
-    : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : 'Saved coupons and the picks made before kick-off.';
-  $('src').innerHTML = tab === 'slip' && slip ? 'Sources, checked ' + esc(slip.checked) + ': ' + Object.entries(slip.sources).map(([k,u]) => `<a href="${esc(u)}" rel="noopener">${esc(k)}</a>`).join(', ') + '. ' + esc(slip.note || '') + ' Compare with your coupon before paying. 18+.' : '';
+  $('bar').hidden = !card;
+  $('title').textContent = card ? `${card.title}, ${card.prize}` : 'Jackpot finder';
+  $('sub').textContent = !card ? '' : Date.now() < Date.parse(card.closes) ? `${card.games.length} matches. Closes ${new Date(card.closes).toLocaleString('en-GB', {timeZone:'Africa/Nairobi', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} EAT.` : 'This card has started. The next one loads after SportPesa publishes it.';
+  $('note').textContent = card ? 'Green edge: sources agree. Orange edge: they differ. Slide to add double chances where they differ most.' : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : tab === 'past' ? 'Saved coupons and the picks made before kick-off.' : 'This card is not loaded yet.';
+  $('src').innerHTML = card ? 'Sources, checked ' + esc(card.checked) + ': ' + Object.entries(card.sources).map(([k,u]) => `<a href="${esc(u)}" rel="noopener">${esc(k)}</a>`).join(', ') + '. ' + esc(card.note || '') + ' Compare with your coupon before paying. 18+.' : '';
 }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   tab = b.dataset.t;
@@ -111,12 +110,8 @@ $('copy').onclick = async () => {
   setTimeout(() => $('copy').textContent = 'Copy picks', 2000);
 };
 (async () => {
-  const [s, m, j] = await Promise.all(['slip.json','matches.json','jackpots.json'].map(get));
-  slip = s; matches = m?.matches || []; past = [...(j?.editions || [])].reverse();
-  if (slip) {
-    $('title').textContent = slip.title + ', ' + slip.prize;
-    $('sub').textContent = Date.now() < Date.parse(slip.closes) ? `${slip.games.length} matches. First kick-off Wed 30 Dec, 23:15 EAT.` : 'This card has started. Ask for the new one.';
-  } else $('sub').textContent = 'No coupon loaded.';
-  render();
+  const [s, g, m, j] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json'].map(get));
+  cards = {slip: s, mega: g}; matches = m?.matches || []; past = [...(j?.editions || [])].reverse();
+  if (s && Date.now() > Date.parse(s.closes) && g) document.querySelector('[data-t=mega]').click(); else render();
 })();
 </script></body></html>

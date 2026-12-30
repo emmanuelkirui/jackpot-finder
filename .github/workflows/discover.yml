@@ -20,6 +20,8 @@ jobs:
           SPORTPESA_FEED: ${{ vars.SPORTPESA_FEED }}
       - run: python predictor.py
         continue-on-error: true
+      - run: python cards.py
+        continue-on-error: true
       - run: |
           git config user.name jackpot-bot
           git config user.email actions@users.noreply.github.com

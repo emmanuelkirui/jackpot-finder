@@ -169,6 +169,204 @@
      "2"
     ]
    }
+  },
+  {
+   "id": "mega-2027-01-02",
+   "type": "mega",
+   "tier": "manual",
+   "sources": [
+    {
+     "url": "https://www.jackpotkenya.com/2026/12/29/ksh-144m-sportpesa-mega-jackpot-predictions-in-kenya2-1-2027/",
+     "at": "2026-12-30T06:45:00+03:00"
+    },
+    {
+     "url": "https://twiga.ke/sportpesa-mega-jackpot-prediction/",
+     "at": "2026-12-30T06:45:00+03:00"
+    },
+    {
+     "url": "https://megajackpotprediction.co.ke/",
+     "at": "2026-12-30T06:45:00+03:00"
+    }
+   ],
+   "discovered": "2026-12-30T06:45:00+03:00",
+   "updated": "2026-12-30T06:45:00+03:00",
+   "fixtures": [
+    {
+     "home": "Falkirk",
+     "away": "Hibernian",
+     "kickoff": "2027-01-02T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Northampton Town",
+     "away": "Bristol Rovers",
+     "kickoff": "2027-01-02T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Queen of the South",
+     "away": "Alloa Athletic",
+     "kickoff": "2027-01-02T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Forfar Athletic",
+     "away": "Kelty Hearts",
+     "kickoff": "2027-01-02T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Stirling Albion",
+     "away": "Dumbarton",
+     "kickoff": "2027-01-02T18:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Levante",
+     "away": "Valencia",
+     "kickoff": "2027-01-02T18:15:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Brest",
+     "away": "Marseille",
+     "kickoff": "2027-01-02T19:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Bournemouth",
+     "away": "Aston Villa",
+     "kickoff": "2027-01-02T20:30:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Dijon",
+     "away": "Nantes",
+     "kickoff": "2027-01-02T21:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Dunkerque",
+     "away": "Boulogne",
+     "kickoff": "2027-01-02T21:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Grenoble",
+     "away": "Sochaux",
+     "kickoff": "2027-01-02T21:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Rodez",
+     "away": "Red Star",
+     "kickoff": "2027-01-02T21:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Granada",
+     "away": "Almeria",
+     "kickoff": "2027-01-02T23:00:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "St Mirren",
+     "away": "Aberdeen",
+     "kickoff": "2027-01-03T17:30:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Cadiz",
+     "away": "Albacete",
+     "kickoff": "2027-01-03T18:15:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Moreirense",
+     "away": "Academico de Viseu",
+     "kickoff": "2027-01-03T18:30:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    },
+    {
+     "home": "Malaga",
+     "away": "Elche",
+     "kickoff": "2027-01-03T20:30:00+03:00",
+     "competition": "",
+     "verified": false,
+     "result": null,
+     "score": null
+    }
+   ],
+   "predictions": {
+    "made": "2026-12-30T06:45:00+03:00",
+    "picks": [
+     "2",
+     "1",
+     "1",
+     "2",
+     "1",
+     "1",
+     "2",
+     "1",
+     "2",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1"
+    ]
+   }
   }
  ],
  "last_run": "2026-12-30T02:03:09+03:00",
