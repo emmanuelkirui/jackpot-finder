@@ -74,23 +74,47 @@ def match(home, away, on=None, only=None):
         model = fit(league, on or date.today())
         h, a = resolve(home, model[2]), resolve(away, model[2])
         if h and a and h != a:
-            return forecast(model, h, a)
+            return {**forecast(model, h, a), "key": (h, a)}
 
 def predict(fixtures):
     """Jackpot hook. An empty pick means the model has no data for that match."""
     return [(match(f["home"], f["away"]) or {}).get("pick", "") for f in fixtures]
 
+def prices():
+    """Real bookmaker odds for upcoming matches: Bet365, else the market average."""
+    try:
+        r = requests.get("https://www.football-data.co.uk/fixtures.csv", headers={"User-Agent": "JackpotFinder/1.0"}, timeout=30)
+        r.raise_for_status()
+    except requests.RequestException as error:
+        return {}, f"odds unavailable: {error}"
+    book, rows = {}, csv.DictReader(io.StringIO(r.content.decode("utf-8-sig", "replace")))
+    for x in rows:
+        def price(col):
+            try:
+                v = float(x.get(col) or 0)
+            except ValueError:
+                return None
+            return v if v > 1 else None
+        for who, label in (("B365", "Bet365"), ("Avg", "market average")):
+            odds = [price(who + c) for c in "HDA"]
+            if all(odds):
+                book[(x.get("HomeTeam"), x.get("AwayTeam"))] = {"odds": odds, "over": price(who + ">2.5"), "book": label}
+                break
+    return book, f"{len(book)} priced fixtures" if book else f"no prices read, columns: {rows.fieldnames[:12] if rows.fieldnames else None}"
+
 def upcoming(days=8):
     out, missed, today = [], [], date.today()
+    book, status = prices()
     for league, code in LEAGUES.items():
         for m in requests.get(SCHEDULE.format(code), timeout=30).json()["matches"]:
             if today <= date.fromisoformat(m["date"]) <= today + timedelta(days) and not m.get("score"):
                 p = match(m["team1"], m["team2"], only=league)
                 if p:
-                    out.append({"date": m["date"], "league": league, "home": m["team1"], "away": m["team2"], **p})
+                    price = book.get(p.pop("key"), {})
+                    out.append({"date": m["date"], "league": league, "home": m["team1"], "away": m["team2"], **p, **price})
                 else:
                     missed.append(f"{m['team1']} v {m['team2']}")
-    return sorted(out, key=lambda x: x["date"]), missed
+    return sorted(out, key=lambda x: x["date"]), missed, status
 
 def backtest():
     n = top = covered = home = doubles = 0
@@ -116,9 +140,10 @@ if __name__ == "__main__":
     elif len(sys.argv) == 3:
         print(match(*sys.argv[1:]) or "No data: both teams must be in the same supported league.")
     else:
-        rows, missed = upcoming()
+        rows, missed, status = upcoming()
+        print("odds:", status)
         Path("data").mkdir(exist_ok=True)
-        Path("data/matches.json").write_text(json.dumps({"matches": rows}, indent=1))
+        Path("data/matches.json").write_text(json.dumps({"matches": rows, "odds_status": status, "checked": str(date.today())}, indent=1))
         for r in rows:
             c = r["chance"]
             print(r["date"][5:], r["home"], "v", r["away"], "|", r["pick"], f"{c['1']}/{c['X']}/{c['2']}")

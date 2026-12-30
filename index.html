@@ -147,7 +147,7 @@ function render() {
   $('bar').hidden = !card;
   $('title').textContent = card ? `${card.title}, ${card.prize}` : 'Jackpot finder';
   $('sub').textContent = !card ? '' : Date.now() < Date.parse(card.closes) ? `${card.games.length} matches. Closes ${new Date(card.closes).toLocaleString('en-GB', {timeZone:'Africa/Nairobi', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} EAT.` : 'This card has started. The next one loads after SportPesa publishes it.';
-  $('note').textContent = card ? 'Green edge: sources agree. Orange edge: they differ. Slide to add double chances where they differ most.' : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : tab === 'acca' ? 'Built by our model from league matches in the next 4 days. Check kick-off times.' : tab === 'past' ? 'Saved coupons and the picks made before kick-off.' : 'This card is not loaded yet.';
+  $('note').textContent = card ? 'Green edge: sources agree. Orange edge: they differ. Slide to add double chances where they differ most.' : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : tab === 'acca' ? 'Built by our model from league matches in the next 4 days. Check kick-off times. Odds are Bet365 (or the market average) from football-data.co.uk, not SportPesa; ≈ marks estimated double chance prices.' : tab === 'past' ? 'Saved coupons and the picks made before kick-off.' : 'This card is not loaded yet.';
   $('src').innerHTML = card ? 'Sources, checked ' + esc(card.checked) + ': ' + Object.entries(card.sources).map(([k,u]) => `<a href="${esc(u)}" rel="noopener">${esc(k)}</a>`).join(', ') + '. ' + esc(card.note || '') + ' Compare with your coupon before paying. 18+.' : '';
 }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
@@ -200,17 +200,27 @@ let accas = [];
 function accaView() {
   const day = d => new Date(Date.now() + d*864e5).toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
   const pool = matches.filter(m => m.date >= day(0) && m.date <= day(4) && m.over25 !== undefined && has(m.home, m.away, m.league, LG[m.league], m.date));
-  const win = m => m.chance['1'] >= m.chance['2'] ? [`${m.home} to win`, m.chance['1']] : [`${m.away} to win`, m.chance['2']];
-  const dc = m => [['1X', m.chance['1'] + m.chance.X], ['X2', m.chance.X + m.chance['2']], ['12', m.chance['1'] + m.chance['2']]].sort((a,b) => b[1] - a[1])[0];
+  const odd = (m, i) => m.odds ? m.odds[i] : null;
+  const win = m => m.chance['1'] >= m.chance['2'] ? [`${m.home} to win`, m.chance['1'], odd(m,0)] : [`${m.away} to win`, m.chance['2'], odd(m,2)];
+  const dc = m => {
+    const [k, c, i, j] = [['1X', m.chance['1'] + m.chance.X, 0, 1], ['X2', m.chance.X + m.chance['2'], 1, 2], ['12', m.chance['1'] + m.chance['2'], 0, 2]].sort((x,y) => y[1] - x[1])[0];
+    return [k, c, m.odds ? 1 / (1/m.odds[i] + 1/m.odds[j]) : null, '≈'];
+  };
   accas = [];
   return [['Safest treble',3,win], ['Five-fold',5,win], ['Double chance five-fold',5,dc],
-    ['Over 2.5 goals four-fold',4,m => ['Over 2.5 goals', m.over25]], ['Both teams to score four-fold',4,m => ['Both teams score', m.btts]],
-    ['Draw treble (long shot)',3,m => ['Draw', m.chance.X]]].map(([name, n, f]) => {
-    const legs = pool.map(m => [m, ...f(m)]).sort((a,b) => b[2] - a[2]).slice(0, n);
+    ['Over 2.5 goals four-fold',4,m => ['Over 2.5 goals', m.over25, m.over || null]], ['Both teams to score four-fold',4,m => ['Both teams score', m.btts, null]],
+    ['Draw treble (long shot)',3,m => ['Draw', m.chance.X, odd(m,1)]]].map(([name, n, f]) => {
+    let legs = pool.map(m => [m, ...f(m)]);
+    const priced = legs.filter(l => l[3]);
+    if (priced.length >= n) legs = priced;
+    legs = legs.sort((x,y) => y[2] - x[2]).slice(0, n);
     if (legs.length < n) return '';
     const p = legs.reduce((v, l) => v * l[2] / 100, 1);
-    accas.push(`${name}\n` + legs.map(([m, tip]) => `${m.home} v ${m.away}: ${tip}`).join('\n'));
-    return `<article class="${p > .2 ? 'agree' : 'split'}"><h3>${name}</h3><ol class="legs">${legs.map(([m, tip, c]) => `<li><b>${esc(tip)}</b> (${+c}%)<br><small>${esc(m.date)}: ${esc(m.home)} v ${esc(m.away)}</small> ${badge(m.league)}</li>`).join('')}</ol><p>All land: about ${(p*100).toFixed(p < .1 ? 1 : 0)}%. Worth it only if the combined odds beat ${(1/p).toFixed(2)}.</p><button data-copy="${accas.length-1}">Copy</button></article>`;
+    const total = legs.every(l => l[3]) ? legs.reduce((v, l) => v * l[3], 1) : null;
+    const approx = legs.some(l => l[4]) ? '≈' : '';
+    accas.push(`${name}\n` + legs.map(([m, tip,, o, est]) => `${m.home} v ${m.away}: ${tip}${o ? ` @ ${est || ''}${o.toFixed(2)}` : ''}`).join('\n') + (total ? `\nTotal odds ${approx}${total.toFixed(2)}` : ''));
+    const money = total ? `<p>Total odds <b>${approx}${total.toFixed(2)}</b><br>KSh 100 returns about <b>KSh ${Math.round(100 * total).toLocaleString('en-KE')}</b> before tax.</p>` : '<p>No total: bookmaker odds are not available for every selection.</p>';
+    return `<article class="${p > .2 ? 'agree' : 'split'}"><h3>${name}</h3><ol class="legs">${legs.map(([m, tip, c, o, est]) => `<li><b>${esc(tip)}</b> (${+c}%)${o ? ` <b>@ ${est || ''}${o.toFixed(2)}</b>` : ''}<br><small>${esc(m.date)}: ${esc(m.home)} v ${esc(m.away)}</small> ${badge(m.league)}</li>`).join('')}</ol>${money}<p class="dim">Model chance all land: about ${(p*100).toFixed(p < .1 ? 1 : 0)}%.</p><button data-copy="${accas.length-1}">Copy</button></article>`;
   }).join('');
 }
 $('list').addEventListener('click', async e => {
