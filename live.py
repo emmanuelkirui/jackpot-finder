@@ -26,7 +26,7 @@ def read(name, default):
 def main():
     now = datetime.now(timezone.utc)
     games = [g for n in ("slip", "mega") for g in read(n, {"games": []})["games"]
-             if g.get("kickoff") and datetime.fromisoformat(g["kickoff"]) <= now]
+             if g.get("kickoff")]
     out = read("live", {"games": {}})
     days, cors, missing = {}, None, []
     for g in games:
