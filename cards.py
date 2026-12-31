@@ -3,7 +3,7 @@ import json, re
 from datetime import datetime, timedelta
 from pathlib import Path
 from bs4 import BeautifulSoup
-from discover import get, EAT
+from discover import get, EAT, norm
 from predictor import match
 
 K = "1X2"
@@ -101,6 +101,19 @@ def remember(kind, new):
                            "predictions": {"made": at, "picks": [g["pick"] for g in new["games"]]}})
     path.write_text(json.dumps(db, indent=1, ensure_ascii=False))
 
+def refresh(old, new):
+    """Same card: take the latest odds, redo the picks and keep a note of what moved."""
+    words = lambda g: set(norm(g["h"] + " " + g["a"]).split())
+    if len(old["games"]) != len(new["games"]) or not all(words(o) & words(n) for o, n in zip(old["games"], new["games"])):
+        return None
+    rows = [(o["h"], o["a"], o["t"], n["odds"], {k: v for k, v in o["tips"].items() if k != "Our model"})
+            for o, n in zip(old["games"], new["games"])]
+    games, order = build(rows)
+    merged = [{**o, **g, "open": o.get("open", o["odds"]), "first": o.get("first", o["pick"])} for o, g in zip(old["games"], games)]
+    moved = sum(o["pick"] != g["pick"] for o, g in zip(old["games"], merged))
+    old.update(games=merged, doubleOrder=order, checked=f"{datetime.now(EAT):%d %b %Y, %H:%M} EAT")
+    return moved
+
 def main():
     status = {}
     for kind, size, name in (("midweek", 13, "slip"), ("mega", 17, "mega")):
@@ -113,9 +126,14 @@ def main():
             if replace:
                 path.write_text(json.dumps(new, ensure_ascii=False))
                 remember(kind, new)
+            moved = None
+            if not replace and old and datetime.fromisoformat(old["closes"]) > datetime.now(EAT):
+                moved = refresh(old, new)
+                if moved is not None:
+                    path.write_text(json.dumps(old, ensure_ascii=False))
             first, last = new["games"][0], new["games"][-1]
             status[kind] = (f"read {size}: {first['h']} v {first['a']} ... {last['h']} v {last['a']}, closes {new['closes']}; "
-                            + ("NEW card loaded" if replace else "current card kept"))
+                            + ("NEW card loaded" if replace else "current card kept" if moved is None else f"odds refreshed, {moved} picks changed"))
         except Exception as error:
             status[kind] = f"failed: {error}"[:700]
     Path("data/auto_status.json").write_text(json.dumps(status, ensure_ascii=False))

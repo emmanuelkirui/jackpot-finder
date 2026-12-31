@@ -72,6 +72,20 @@ def main():
             s = out["games"].get(f"{f['home']}|{f['away']}")
             if s and s["state"] == "post" and not f["result"]:
                 f.update(score=f"{s['h']}-{s['a']}", result="1" if s["h"] > s["a"] else "2" if s["a"] > s["h"] else "X")
+    # keep what each source said, for the scoreboard; frozen once the card starts
+    for kind, name in (("midweek", "slip"), ("mega", "mega")):
+        card = read(name, None)
+        for ed in db["editions"]:
+            if not card or ed["id"] != f"{kind}-{card['closes'][:10]}":
+                continue
+            early = now < datetime.fromisoformat(card["closes"])
+            if early:
+                ed["predictions"] = {"made": now.isoformat(timespec="seconds"), "picks": [g["pick"] for g in card["games"]]}
+            if early or "tips" not in ed:
+                names = dict.fromkeys(n for g in card["games"] for n in g["tips"])
+                ed["tips"] = {n: [g["tips"].get(n, "") for g in card["games"]] for n in names}
+                ed["tips"]["Odds favourite"] = ["" if sorted(g["odds"])[0] == sorted(g["odds"])[1] else "1X2"[g["odds"].index(min(g["odds"]))] for g in card["games"]]
+                ed["tips"]["App pick"] = ed["predictions"]["picks"]
     Path("data/jackpots.json").write_text(json.dumps(db, indent=1, ensure_ascii=False))
     print("cors", cors, "| not found", missing)
 

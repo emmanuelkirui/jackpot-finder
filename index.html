@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jackpot finder</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0e3b2a">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef4f0;--card:#fff;--ink:#0e2a1f;--dim:#55695f;--line:#cddbd3;--go:#0b7a4b;--split:#b45f06;--head:#0e3b2a;color-scheme:light}
@@ -73,6 +74,8 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 .score.won{background:#0b7a4b38}.score.lost{background:#b3261e2e}.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#e11d48;animation:blink .8s ease-in-out infinite alternate}
 @keyframes blink{to{opacity:.2}}#tally{font-weight:600}
 .st{width:100%;border-collapse:collapse}.st td,.st th{border-bottom:1px solid var(--line);padding:.25rem;text-align:left}.st td+td,.st th+th{text-align:right}
+.sms{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;border-radius:8px;background:var(--go);color:#fff;font-weight:600;text-decoration:none}
+.moved{font-size:.85rem;color:var(--split);margin:.3rem 0}#left{font-weight:700}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -83,9 +86,11 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 <button style="--i:3" data-t="acca">Accumulator tips</button>
 <button style="--i:4" data-t="matches" aria-pressed="false">All matches</button>
 <button style="--i:5" data-t="past" aria-pressed="false">History</button>
-<button style="--i:6" id="run">Run a new search</button>
+<button style="--i:6" data-t="board">Source scoreboard</button>
+<button style="--i:7" id="run">Run a new search</button>
+<button style="--i:8" id="install">Add to Home screen</button>
 </aside>
-<header><div class="wrap"><h1 id="title">Jackpot finder</h1><div id="sub">Loading…</div></div></header>
+<header><div class="wrap"><h1 id="title">Jackpot finder</h1><div id="sub">Loading…</div><div id="left"></div></div></header>
 <main>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
@@ -97,7 +102,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 <footer id="bar" hidden><div class="wrap">
 <label>Double chances: <b id="n">0</b> <input id="dbl" type="range" min="0" max="7" value="0"></label>
 <div>Stake <b id="stake"></b>. All correct: about <b id="odds"></b></div>
-<button id="copy">Copy picks</button>
+<button id="copy">Copy picks</button><a id="sms" class="sms" href="#">Send SMS</a>
 </div></footer>
 <div id="toast" role="status"></div>
 <dialog id="keybox"><h2>Search from this app</h2><p>Paste a new GitHub token for jackpot-finder only, with just <b>Actions: Read and write</b>. It is saved on this device only.</p><input id="tok" type="password" autocomplete="off" aria-label="GitHub token"><div><button id="save">Save and search</button><button id="skip">Just refresh</button></div></dialog>
@@ -107,6 +112,25 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
 let live = {};
+const moved = g => {
+  if (!g.open) return '';
+  const odds = g.open.map((o, i) => o === g.odds[i] ? '' : `${K[i]}: ${o.toFixed(2)} → ${g.odds[i].toFixed(2)}`).filter(Boolean).join(', ');
+  const pick = g.first && g.first !== g.pick ? `<b>Pick changed from ${esc(g.first)} to ${esc(g.pick)}.</b> ` : '';
+  return pick || odds ? `<p class="moved">${pick}${odds ? 'Odds moved: ' + odds : ''}</p>` : '';
+};
+function boardView() {
+  const t = {};
+  for (const e of past) e.fixtures.forEach((f, i) => {
+    if (f.result) for (const [name, list] of Object.entries(e.tips || {})) {
+      if (!list[i]) continue;
+      const x = t[name] ||= {hit: 0, all: 0, two: 0};
+      x.all++; x.hit += list[i].includes(f.result); x.two += list[i].length > 1;
+    }
+  });
+  const rows = Object.entries(t).sort((a, b) => b[1].hit / b[1].all - a[1].hit / a[1].all);
+  if (!rows.length) return '<p>No finished matches to score yet.</p>';
+  return `<article><h3>Source scoreboard</h3><table class="st"><tr><th>Source</th><th>Right</th><th>Rate</th></tr>${rows.map(([n, x]) => `<tr><td>${esc(n)}${x.two ? `<br><small>${x.two} two-result picks, an easier target</small>` : ''}</td><td>${x.hit} of ${x.all}</td><td>${Math.round(100 * x.hit / x.all)}%</td></tr>`).join('')}</table></article>`;
+}
 const events = c => (c.details || []).filter(d => d.scoringPlay || d.yellowCard || d.redCard).map(d => `${d.clock?.displayValue || ''} ${d.redCard ? '🟥' : d.yellowCard ? '🟨' : '⚽'} ${d.athletesInvolved?.[0]?.displayName || ''} (${c.competitors.find(t => t.team.id === d.team?.id)?.team.displayName || ''})`);
 const extras = (h, a) => {
   const f = forms[`${h}|${a}`];
@@ -153,19 +177,23 @@ const boxes = (on, under) => `<div class="boxes">${K.map((k,i) => `<span class="
 
 function slipView(s) {
   const n = +$('dbl').value, doubled = s.doubleOrder.slice(0, n);
-  let chance = 1, done = 0, won = 0; const lines = [];
+  let chance = 1, done = 0, won = 0; const lines = [], sels = [];
   const html = s.games.map((g, i) => {
     const sel = doubled.includes(i+1) ? K.filter(k => k === g.pick || k === g.second).join('') : g.pick;
     const inv = g.odds.map(o => 1/o), total = inv[0] + inv[1] + inv[2];
     chance *= inv.reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v/total : 0), 0);
     lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
+    sels.push(sel);
     const s = live[`${g.h}|${g.a}`];
     if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${form(g.h, g.a)}${extras(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${moved(g)}${form(g.h, g.a)}${extras(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
+  const open = Date.now() < Date.parse(s.closes), code = (tab === 'mega' ? 'MJP#' : 'JP#') + sels.join('#');
+  $('sms').href = open ? `sms:79079?&body=${encodeURIComponent(code)}` : '#';
+  $('sms').textContent = open ? `Send SMS, KSh ${(99 * 2 ** n).toLocaleString('en-KE')}` : 'Card closed';
   $('tally').textContent = done ? `Results so far: ${won} of ${done} correct.` : '';
   $('stake').textContent = 'KSh ' + (99 * 2 ** n).toLocaleString('en-KE');
   $('odds').textContent = '1 in ' + Math.round(1 / chance).toLocaleString('en-KE');
@@ -187,12 +215,13 @@ const pastView = () => past.map(e => {
 function render() {
   $('tally').textContent = '';
   const card = cards[tab], coupon = tab === 'slip' || tab === 'mega';
-  const view = coupon ? (card ? slipView(card) : '') : tab === 'matches' ? matchView() : tab === 'acca' ? accaView() : pastView();
+  const view = coupon ? (card ? slipView(card) : '') : tab === 'matches' ? matchView() : tab === 'acca' ? accaView() : tab === 'board' ? boardView() : pastView();
   $('list').innerHTML = view || '<p>Nothing to show. Clear the search or run a new search.</p>';
   $('bar').hidden = !card;
+  clocks();
   $('title').textContent = card ? `${card.title}, ${card.prize}` : 'Jackpot finder';
   $('sub').textContent = !card ? '' : Date.now() < Date.parse(card.closes) ? `${card.games.length} matches. Closes ${new Date(card.closes).toLocaleString('en-GB', {timeZone:'Africa/Nairobi', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} EAT.` : 'This card has started. The next one loads after SportPesa publishes it.';
-  $('note').textContent = card ? 'Green edge: sources agree. Orange edge: they differ. Slide to add double chances where they raise your chance most.' : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : tab === 'acca' ? 'Built by our model from league matches in the next 4 days. Check kick-off times. Odds are Bet365 (or the market average) from football-data.co.uk, not SportPesa; ≈ marks estimated double chance prices.' : tab === 'past' ? 'Saved coupons and the picks made before kick-off.' : 'This card is not loaded yet.';
+  $('note').textContent = card ? 'Green edge: sources agree. Orange edge: they differ. Slide to add double chances where they raise your chance most.' : tab === 'board' ? 'How often each source has been right. Judge only after several cards.' : tab === 'matches' ? 'Our model only, from league results. It ignores injuries and lineups.' : tab === 'acca' ? 'Built by our model from league matches in the next 4 days. Check kick-off times. Odds are Bet365 (or the market average) from football-data.co.uk, not SportPesa; ≈ marks estimated double chance prices.' : tab === 'past' ? 'Saved coupons and the picks made before kick-off.' : 'This card is not loaded yet.';
   $('src').innerHTML = card ? 'Sources, checked ' + esc(card.checked) + ': ' + Object.entries(card.sources).map(([k,u]) => `<a href="${esc(u)}" rel="noopener">${esc(k)}</a>`).join(', ') + '. ' + esc(card.note || '') + ' Compare with your coupon before paying. 18+.' : '';
 }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
@@ -221,6 +250,8 @@ function enter() {
   $('list').classList.add('enter');
 }
 function clocks() {
+  const c = cards[tab], mins = c ? (Date.parse(c.closes) - Date.now()) / 6e4 : 0;
+  $('left').textContent = mins > 0 ? `Time left: ${mins >= 1440 ? Math.floor(mins/1440) + 'd ' : ''}${Math.floor(mins/60) % 24}h ${Math.floor(mins % 60)}m` : '';
   for (const [k, id] of [['slip','c1'], ['mega','c2']]) {
     if (!cards[k]) continue;
     const m = (Date.parse(cards[k].closes) - Date.now()) / 6e4;
@@ -333,4 +364,11 @@ async function startScores() {
   scores();
   setInterval(() => { if (!document.hidden) scores(); }, 60000);
 }
+let installer = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; });
+$('install').onclick = () => {
+  setMenu(false);
+  if (installer) { installer.prompt(); installer = null; }
+  else say('iPhone: tap Share, then Add to Home Screen. Android: browser menu, then Add to Home screen.');
+};
 </script></body></html>

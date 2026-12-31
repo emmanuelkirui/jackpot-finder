@@ -1,6 +1,6 @@
 name: Discover jackpots
 on:
-  schedule: [{cron: '17 */4 * * *'}]
+  schedule: [{cron: '17 * * * *'}]
   workflow_dispatch:
   push: {paths: ['import/*.csv']}
 permissions: {contents: write}
