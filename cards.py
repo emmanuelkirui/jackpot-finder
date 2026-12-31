@@ -31,7 +31,18 @@ def build(rows):
         if model:
             shown["Our model"] = model["top"]
         games.append({"h": h, "a": a, "t": t, "odds": odds, "tips": shown, "pick": pick, "second": second, "agree": agree})
-    return games, [o[-1] for o in sorted(order)]
+    return games, draws(games)
+
+def draws(games):
+    """Play about as many draws as the odds lead us to expect; return the order for double chances."""
+    P = [{k: (1 / g["odds"][i]) / sum(1 / o for o in g["odds"]) for i, k in enumerate(K)} for g in games]
+    likely = sorted(range(len(games)), reverse=True, key=lambda i: (
+        any(v == "X" for v in games[i]["tips"].values()), P[i]["X"] / max(P[i]["1"], P[i]["2"])))
+    for i in likely[:round(sum(x["X"] for x in P))]:
+        g = games[i]
+        if g["pick"] != "X":
+            g.update(pick="X", second=g["pick"], agree=False)
+    return sorted(range(1, len(games) + 1), key=lambda n: -(P[n-1][games[n-1]["pick"]] + P[n-1][games[n-1]["second"]]) / P[n-1][games[n-1]["pick"]])
 
 def card(title, prize, closes, sources, rows, note=""):
     games, order = build(rows)
