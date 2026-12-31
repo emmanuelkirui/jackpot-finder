@@ -1,1 +1,1 @@
-{"games": {"Aston Villa|Liverpool": {"state": "post", "clock": "FT", "h": 2, "a": 5}, "Estoril|Alverca": {"state": "post", "clock": "FT", "h": 1, "a": 1}, "Lusitania Lourosa|U. Leiria": {"state": "post", "clock": "FT", "h": 3, "a": 3}}}
+{"games": {"Aston Villa|Liverpool": {"state": "post", "clock": "FT", "h": 2, "a": 5}, "Estoril|Alverca": {"state": "post", "clock": "FT", "h": 1, "a": 1}, "Lusitania Lourosa|U. Leiria": {"state": "post", "clock": "FT", "h": 3, "a": 3}}, "cors": "*", "not_found": ["Lusitania Lourosa v U. Leiria"], "at": "2026-12-31T06:45:58+00:00"}

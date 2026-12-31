@@ -39,8 +39,8 @@
      "kickoff": "2026-12-30T23:15:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "2",
+     "score": "2-5",
      "league": "Premier League"
     },
     {
@@ -49,8 +49,8 @@
      "kickoff": "2026-12-30T23:15:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "X",
+     "score": "1-1",
      "league": "Primeira Liga"
     },
     {
@@ -59,8 +59,8 @@
      "kickoff": "2026-12-30T23:15:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "X",
+     "score": "3-3",
      "league": "Liga Portugal 2"
     },
     {
@@ -399,7 +399,7 @@
    }
   }
  ],
- "last_run": "2026-12-31T09:41:41+03:00",
+ "last_run": "2026-12-31T09:45:24+03:00",
  "log": [
   "Official feed: failed (unreachable or disallowed by robots.txt: https://jackpot-offer-api.ke.sportpesa.com/api/jackpots/active)",
   "Web search: failed (BRAVE_API_KEY not set)",
