@@ -23,9 +23,10 @@ def build(rows):
         for v in filter(None, votes):
             for k in v:
                 score[k] += 1 / len(v)
-        pick, second = sorted(K, key=lambda k: (-score[k], odds[K.index(k)]))[:2]
+        prob = {k: (1 / odds[i]) / sum(1 / o for o in odds) for i, k in enumerate(K)}
+        pick, second = sorted(K, key=lambda k: (-prob[k], -score[k]))[:2]
         agree = fav == pick and all(v == pick for v in filter(None, votes))
-        order.append((agree, score[pick] / (sum(score.values()) or 1), low[1] - low[0], i))
+        order.append((-(prob[pick] + prob[second]) / prob[pick], i))
         shown = dict(tips)
         if model:
             shown["Our model"] = model["top"]

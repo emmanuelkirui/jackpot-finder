@@ -24,6 +24,8 @@ jobs:
         continue-on-error: true
       - run: python form.py
         continue-on-error: true
+      - run: python backtest.py
+        continue-on-error: true
       - run: python live.py
         continue-on-error: true
       - run: |
