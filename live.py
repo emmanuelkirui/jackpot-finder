@@ -19,6 +19,17 @@ def hit(team, name):
             return True
     return False
 
+def events(c):
+    """Goals and bookings, with minute and player."""
+    names = {t["team"]["id"]: t["team"]["displayName"] for t in c["competitors"]}
+    out = []
+    for d in c.get("details", []):
+        if d.get("scoringPlay") or d.get("yellowCard") or d.get("redCard"):
+            icon = "🟥" if d.get("redCard") else "🟨" if d.get("yellowCard") else "⚽"
+            who = (d.get("athletesInvolved") or [{}])[0].get("displayName", "")
+            out.append(f"{d.get('clock', {}).get('displayValue', '')} {icon} {who} ({names.get(d.get('team', {}).get('id'), '')})")
+    return out
+
 def read(name, default):
     path = Path(f"data/{name}.json")
     return json.loads(path.read_text()) if path.exists() else default
@@ -48,7 +59,7 @@ def main():
             if hit(sides["home"]["team"], g["h"]) and hit(sides["away"]["team"], g["a"]):
                 t = e["status"]["type"]
                 state = "post" if t.get("completed") else t["state"] if t["state"] in ("pre", "in") else "off"
-                out["games"][f"{g['h']}|{g['a']}"] = {"state": state, "clock": t.get("shortDetail", ""),
+                out["games"][f"{g['h']}|{g['a']}"] = {"state": state, "ev": events(e["competitions"][0]), "clock": t.get("shortDetail", ""),
                                                      "h": int(sides["home"].get("score") or 0), "a": int(sides["away"].get("score") or 0)}
                 break
         else:

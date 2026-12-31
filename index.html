@@ -72,6 +72,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 .score{display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:.45rem 0;padding:.35rem .6rem;border-radius:8px;background:#8882;font-size:.9rem}.score b{font-size:1.3rem}
 .score.won{background:#0b7a4b38}.score.lost{background:#b3261e2e}.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#e11d48;animation:blink .8s ease-in-out infinite alternate}
 @keyframes blink{to{opacity:.2}}#tally{font-weight:600}
+.st{width:100%;border-collapse:collapse}.st td,.st th{border-bottom:1px solid var(--line);padding:.25rem;text-align:left}.st td+td,.st th+th{text-align:right}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -106,6 +107,17 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
 let live = {};
+const events = c => (c.details || []).filter(d => d.scoringPlay || d.yellowCard || d.redCard).map(d => `${d.clock?.displayValue || ''} ${d.redCard ? '🟥' : d.yellowCard ? '🟨' : '⚽'} ${d.athletesInvolved?.[0]?.displayName || ''} (${c.competitors.find(t => t.team.id === d.team?.id)?.team.displayName || ''})`);
+const extras = (h, a) => {
+  const f = forms[`${h}|${a}`];
+  const link = `<p><a href="https://www.google.com/search?q=${encodeURIComponent(`${h} v ${a} team news injuries suspensions`)}" target="_blank" rel="noopener">Search team news</a></p>`;
+  if (!f?.hs) return link;
+  const rows = [['Goals scored','gf'], ['Goals let in','ga'], ['Yellow cards','y'], ['Red cards, total','r'], ['Corners','c'], ['Shots on target','t'], ['Over 2.5 goals, of 5','o'], ['Both scored, of 5','b']];
+  const who = {i:'Injured', d:'Doubtful', s:'Suspended'};
+  const news = f.news ? [[h, f.news.h], [a, f.news.a]].map(([n, l]) => `<p><b>${esc(n)}</b><br>${l.length ? l.map(p => `${who[p.s]}: ${esc(p.p)} ${p.n ? `(${esc(p.n)})` : ''}`).join('<br>') : 'No injuries or bans listed.'}</p>`).join('') : '<p>No free injury list for this league. Use the search link below.</p>';
+  const sent = [f.hs.redlast && h, f.as.redlast && a].filter(Boolean).map(n => `<p>⚠ ${esc(n)} had a red card last match, so a player may be banned.</p>`).join('');
+  return `<details><summary>Injuries, bookings and stats</summary>${news}${sent}<table class="st"><tr><th>Last 5 games</th><th>Home</th><th>Away</th></tr>${rows.map(([n, k]) => `<tr><td>${n}</td><td>${esc(f.hs[k] ?? '–')}</td><td>${esc(f.as[k] ?? '–')}</td></tr>`).join('')}</table>${link}</details>`;
+};
 const result = s => s.h > s.a ? '1' : s.h < s.a ? '2' : 'X';
 const scoreRow = (g, sel) => {
   if (!g.kickoff || Date.parse(g.kickoff) > Date.now()) return '';
@@ -113,7 +125,7 @@ const scoreRow = (g, sel) => {
   if (!s || s.state === 'pre') return '<div class="score">Kicked off. Waiting for the score.</div>';
   if (s.state === 'off') return `<div class="score">${esc(s.clock)}</div>`;
   const ok = sel.includes(result(s)), on = s.state === 'in';
-  return `<div class="score ${ok ? 'won' : 'lost'}"><span>${on ? '<i class="dot"></i> LIVE ' : ''}${esc(s.clock)}</span><b>${+s.h} - ${+s.a}</b><span>${ok ? (on ? 'On track' : '✓ Correct') : (on ? 'Behind' : '✗ Missed')}</span></div>`;
+  return `<div class="score ${ok ? 'won' : 'lost'}"><span>${on ? '<i class="dot"></i> LIVE ' : ''}${esc(s.clock)}</span><b>${+s.h} - ${+s.a}</b><span>${ok ? (on ? 'On track' : '✓ Correct') : (on ? 'Behind' : '✗ Missed')}</span></div>${s.ev?.length ? `<details><summary>Goals and cards</summary><p>${s.ev.map(esc).join('<br>')}</p></details>` : ''}`;
 };
 const clean = v => v.replace(/Utd/g, 'United').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !['fc','cf','sc','ac','afc','fk','sk','gd','cd','ud','de','u','club'].includes(w)).join(' ');
 const hit = (t, name) => [t.displayName, t.shortDisplayName, t.name, t.location].some(v => { const a = clean(v || ''), b = clean(name); return a && b && (` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `)); });
@@ -150,7 +162,7 @@ function slipView(s) {
     const s = live[`${g.h}|${g.a}`];
     if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${form(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${form(g.h, g.a)}${extras(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
@@ -162,7 +174,7 @@ function slipView(s) {
 const matchView = () => {
   const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
   return matches.filter(m => m.date >= today && has(m.home, m.away, m.league, LG[m.league], m.date)).map(m =>
-    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}${form(m.home, m.away)}</article>`).join('');
+    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}${form(m.home, m.away)}${extras(m.home, m.away)}</article>`).join('');
 };
 const pastView = () => past.map(e => {
   const p = e.predictions?.picks || [], graded = e.fixtures.filter((f,i) => f.result && p[i]);
@@ -308,7 +320,7 @@ async function scores() {
         const c = e.competitions[0].competitors, h = c.find(x => x.homeAway === 'home'), a = c.find(x => x.homeAway === 'away');
         if (Math.abs(Date.parse(e.date) - Date.parse(g.kickoff)) > 216e5 || !hit(h.team, g.h) || !hit(a.team, g.a)) continue;
         const t = e.status.type;
-        live[`${g.h}|${g.a}`] = {state: t.completed ? 'post' : ['pre','in'].includes(t.state) ? t.state : 'off', clock: t.shortDetail, h: +h.score || 0, a: +a.score || 0};
+        live[`${g.h}|${g.a}`] = {state: t.completed ? 'post' : ['pre','in'].includes(t.state) ? t.state : 'off', clock: t.shortDetail, h: +h.score || 0, a: +a.score || 0, ev: events(e.competitions[0])};
         break;
       }
     } catch {}

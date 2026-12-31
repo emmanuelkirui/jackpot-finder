@@ -17,6 +17,8 @@ ALIAS = {"manchester city": "Man City", "manchester united": "Man United", "nott
          "internazionale": "Inter", "paris saint germain": "Paris SG", "lyonnais": "Lyon", "brestois": "Brest",
          "rennais": "Rennes", "monchengladbach": "M'gladbach", "academico": "Academico Viseu"}
 
+EXTRA = {}
+
 @lru_cache(maxsize=None)
 def load(div):
     games = []
@@ -32,6 +34,7 @@ def load(div):
             try:
                 games.append((datetime.strptime(x["Date"], "%d/%m/%Y").date(), x["HomeTeam"], x["AwayTeam"],
                               int(x["FTHG"]), int(x["FTAG"])))
+                EXTRA[games[-1][:2]] = x
             except (KeyError, ValueError, TypeError):
                 pass
     return sorted(games)
@@ -63,6 +66,47 @@ def recent(games, team):
                         "v": a if team == h else h, "at": "H" if team == h else "A", "d": f"{d:%d %b}"})
     return out
 
+def stats(games, team):
+    """Last five league games: goals, cards, corners and shots on target."""
+    rows = [g for g in reversed(games) if team in g[1:3]][:5]
+    def mean(col):
+        values = []
+        for d, h, *_ in rows:
+            try:
+                values.append(int(EXTRA[(d, h)][("H" if team == h else "A") + col]))
+            except (KeyError, ValueError, TypeError):
+                pass
+        return (round(sum(values) / len(values), 1), sum(values), values[0]) if values else (None, None, 0)
+    goals = [(hg, ag) if team == h else (ag, hg) for _, h, _, hg, ag in rows]
+    red = mean("R")
+    return {"gf": round(sum(a for a, _ in goals) / len(goals), 1), "ga": round(sum(b for _, b in goals) / len(goals), 1),
+            "y": mean("Y")[0], "r": red[1], "redlast": red[2] > 0, "c": mean("C")[0], "t": mean("ST")[0],
+            "o": sum(a + b > 2 for a, b in goals), "b": sum(a > 0 and b > 0 for a, b in goals)}
+
+FPL = {"manchester united": "Man Utd", "manchester city": "Man City", "tottenham": "Spurs",
+       "nottingham": "Nott'm Forest", "wolverhampton": "Wolves"}
+
+def injuries():
+    """Premier League injuries, doubts and bans from the official Fantasy Premier League feed."""
+    try:
+        j = requests.get("https://fantasy.premierleague.com/api/bootstrap-static/",
+                         headers={"User-Agent": "Mozilla/5.0 JackpotFinder"}, timeout=30).json()
+        names = {t["id"]: t["name"] for t in j["teams"]}
+        out = {n: [] for n in names.values()}
+        for p in j["elements"]:
+            if p["status"] in ("i", "d", "s"):
+                out[names[p["team"]]].append({"p": p["web_name"], "s": p["status"], "n": p["news"]})
+        return out
+    except Exception as error:
+        print("injuries:", error)
+        return {}
+
+def fpl_team(name, teams):
+    for key, value in FPL.items():
+        if key in norm(name) and value in teams:
+            return value
+    return find(name, teams) if teams else None
+
 def read(name, default):
     path = Path(f"data/{name}.json")
     return json.loads(path.read_text()) if path.exists() else default
@@ -86,11 +130,16 @@ def main():
     rows = [(g["h"], g["a"], g.get("league")) for g in cards]
     league_of = {(h, a): lg for h, a, lg in rows}
     out, missing = {}, []
+    news = injuries()
     for i, (home, away, league) in enumerate(rows + [(m["home"], m["away"], m["league"]) for m in read("matches", {"matches": []})["matches"]]):
         games, h, a = pair(home, away, league)
         if h:
             h2h = [f"{d:%d %b %Y}: {x} {hg}-{ag} {y}" for d, x, y, hg, ag in reversed(games) if {x, y} == {h, a}][:3]
-            out[f"{home}|{away}"] = {"h": recent(games, h), "a": recent(games, a), "h2h": h2h}
+            out[f"{home}|{away}"] = {"h": recent(games, h), "a": recent(games, a), "h2h": h2h,
+                                     "hs": stats(games, h), "as": stats(games, a)}
+            th, ta = fpl_team(home, news), fpl_team(away, news)
+            if league in ("Premier League", "premier-league") and th and ta:
+                out[f"{home}|{away}"]["news"] = {"h": news[th], "a": news[ta]}
         elif i < len(rows):
             missing.append(f"{home} v {away}")
     Path("data/form.json").write_text(json.dumps({"updated": str(date.today()), "games": out, "missing": missing}, ensure_ascii=False))
