@@ -69,6 +69,9 @@ dialog input{width:100%;font:inherit;min-height:44px;margin-bottom:.75rem}dialog
 .f{display:inline-grid;place-items:center;width:1.2rem;height:1.2rem;margin-left:2px;border-radius:4px;color:#fff;font:700 .7rem Barlow,system-ui,sans-serif}
 .f.W{background:#0b7a4b}.f.D{background:#6b7280}.f.L{background:#b3261e}
 details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
+.score{display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:.45rem 0;padding:.35rem .6rem;border-radius:8px;background:#8882;font-size:.9rem}.score b{font-size:1.3rem}
+.score.won{background:#0b7a4b38}.score.lost{background:#b3261e2e}.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#e11d48;animation:blink .8s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.2}}#tally{font-weight:600}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -85,6 +88,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 <main>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
+<p id="tally" role="status"></p>
 <div class="grid" id="list"></div>
 <p><button id="run2">Run a new search</button></p>
 <div id="src" class="dim"></div>
@@ -101,6 +105,18 @@ const RAW = 'https://raw.githubusercontent.com/emmanuelkirui/jackpot-finder/main
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
+let live = {};
+const result = s => s.h > s.a ? '1' : s.h < s.a ? '2' : 'X';
+const scoreRow = (g, sel) => {
+  if (!g.kickoff || Date.parse(g.kickoff) > Date.now()) return '';
+  const s = live[`${g.h}|${g.a}`];
+  if (!s || s.state === 'pre') return '<div class="score">Kicked off. Waiting for the score.</div>';
+  if (s.state === 'off') return `<div class="score">${esc(s.clock)}</div>`;
+  const ok = sel.includes(result(s)), on = s.state === 'in';
+  return `<div class="score ${ok ? 'won' : 'lost'}"><span>${on ? '<i class="dot"></i> LIVE ' : ''}${esc(s.clock)}</span><b>${+s.h} - ${+s.a}</b><span>${ok ? (on ? 'On track' : '✓ Correct') : (on ? 'Behind' : '✗ Missed')}</span></div>`;
+};
+const clean = v => v.replace(/Utd/g, 'United').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !['fc','cf','sc','ac','afc','fk','sk','gd','cd','ud','de','u','club'].includes(w)).join(' ');
+const hit = (t, name) => [t.displayName, t.shortDisplayName, t.name, t.location].some(v => { const a = clean(v || ''), b = clean(name); return a && b && (` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `)); });
 let forms = {};
 const form = (h, a) => {
   const f = forms[`${h}|${a}`]; if (!f) return '';
@@ -125,17 +141,20 @@ const boxes = (on, under) => `<div class="boxes">${K.map((k,i) => `<span class="
 
 function slipView(s) {
   const n = +$('dbl').value, doubled = s.doubleOrder.slice(0, n);
-  let chance = 1; const lines = [];
+  let chance = 1, done = 0, won = 0; const lines = [];
   const html = s.games.map((g, i) => {
     const sel = doubled.includes(i+1) ? K.filter(k => k === g.pick || k === g.second).join('') : g.pick;
     const inv = g.odds.map(o => 1/o), total = inv[0] + inv[1] + inv[2];
     chance *= inv.reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v/total : 0), 0);
     lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
+    const s = live[`${g.h}|${g.a}`];
+    if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${boxes(sel, g.odds.map(o => o.toFixed(2)))}${form(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${form(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
+  $('tally').textContent = done ? `Results so far: ${won} of ${done} correct.` : '';
   $('stake').textContent = 'KSh ' + (99 * 2 ** n).toLocaleString('en-KE');
   $('odds').textContent = '1 in ' + Math.round(1 / chance).toLocaleString('en-KE');
   return html;
@@ -154,6 +173,7 @@ const pastView = () => past.map(e => {
 }).join('');
 
 function render() {
+  $('tally').textContent = '';
   const card = cards[tab], coupon = tab === 'slip' || tab === 'mega';
   const view = coupon ? (card ? slipView(card) : '') : tab === 'matches' ? matchView() : tab === 'acca' ? accaView() : pastView();
   $('list').innerHTML = view || '<p>Nothing to show. Clear the search or run a new search.</p>';
@@ -181,8 +201,8 @@ $('copy').onclick = async () => {
 (async () => {
   const [s, g, m, j, fm] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json','form.json'].map(get)); if (fm) forms = fm.games;
   cards = {slip: s, mega: g}; matches = m?.matches || []; past = [...(j?.editions || [])].reverse();
-  if (s && Date.now() > Date.parse(s.closes) && g) document.querySelector('[data-t=mega]').click(); else { render(); enter(); }
-  clocks(); setInterval(clocks, 30000);
+  if (s && g && Date.now() > Math.max(...s.games.map(x => Date.parse(x.kickoff || s.closes))) + 108e5) document.querySelector('[data-t=mega]').click(); else { render(); enter(); }
+  clocks(); setInterval(clocks, 30000); startScores();
 })();
 function enter() {
   [...$('list').children].forEach((c, i) => c.style.animationDelay = Math.min(i, 10) * 55 + 'ms');
@@ -278,4 +298,27 @@ async function search() {
 $('run').onclick = $('run2').onclick = () => { setMenu(false); token ? search() : $('keybox').showModal(); };
 $('save').onclick = () => { const v = $('tok').value.trim(); if (!v) return; keep(v); $('tok').value = ''; $('keybox').close(); search(); };
 $('skip').onclick = () => { $('keybox').close(); search(); };
+async function scores() {
+  const games = [cards.slip, cards.mega].flatMap(c => c?.games || []).filter(g => g.kickoff && Date.parse(g.kickoff) <= Date.now() && live[`${g.h}|${g.a}`]?.state !== 'post');
+  const before = JSON.stringify(live);
+  for (const day of new Set(games.map(g => new Date(g.kickoff).toISOString().slice(0, 10).replace(/-/g, '')))) {
+    try {
+      const j = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${day}&limit=900`, {cache:'no-store'})).json();
+      for (const g of games) for (const e of j.events || []) {
+        const c = e.competitions[0].competitors, h = c.find(x => x.homeAway === 'home'), a = c.find(x => x.homeAway === 'away');
+        if (Math.abs(Date.parse(e.date) - Date.parse(g.kickoff)) > 216e5 || !hit(h.team, g.h) || !hit(a.team, g.a)) continue;
+        const t = e.status.type;
+        live[`${g.h}|${g.a}`] = {state: t.completed ? 'post' : ['pre','in'].includes(t.state) ? t.state : 'off', clock: t.shortDetail, h: +h.score || 0, a: +a.score || 0};
+        break;
+      }
+    } catch {}
+  }
+  if (JSON.stringify(live) !== before) { $('list').classList.remove('enter'); render(); }
+}
+async function startScores() {
+  const d = await get('live.json');
+  if (d?.games) { live = d.games; render(); }
+  scores();
+  setInterval(() => { if (!document.hidden) scores(); }, 60000);
+}
 </script></body></html>
