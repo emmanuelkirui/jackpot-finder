@@ -453,13 +453,13 @@
     }
    ],
    "predictions": {
-    "made": "2027-01-01T12:18:59+00:00",
+    "made": "2027-01-01T13:26:23+00:00",
     "picks": [
      "X",
      "X",
      "2",
      "1",
-     "2",
+     "1",
      "1",
      "2",
      "1",
@@ -467,7 +467,7 @@
      "1",
      "X",
      "1",
-     "1",
+     "X",
      "2",
      "X",
      "2",
@@ -537,7 +537,7 @@
      "X",
      "2",
      "1",
-     "2",
+     "1",
      "1",
      "2",
      "1",
@@ -545,7 +545,7 @@
      "1",
      "X",
      "1",
-     "1",
+     "X",
      "2",
      "X",
      "2",
@@ -554,7 +554,7 @@
    }
   }
  ],
- "last_run": "2027-01-01T15:16:37+03:00",
+ "last_run": "2027-01-01T16:24:51+03:00",
  "log": [
   "Official feed: failed (unreachable or disallowed by robots.txt: https://jackpot-offer-api.ke.sportpesa.com/api/jackpots/active)",
   "Web search: failed (BRAVE_API_KEY not set)",
