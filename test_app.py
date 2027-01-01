@@ -58,16 +58,14 @@ class Tests(unittest.TestCase):
         self.assertIsNone(ed["predictions"])
 
 class Prices(unittest.TestCase):
-    def test_pick_follows_price_and_keeps_first(self):
-        games = [{"h": "a", "a": "b", "odds": [2.0, 3.4, 3.5], "tips": {}, "pick": "1"}]
-        with patch.object(statpicks, "model_probs", return_value=[0.42, 0.2, 0.38]):
+    def test_pick_follows_latest_odds_and_keeps_first(self):
+        games = [{"h": "a", "a": "b", "odds": [2.0, 3.4, 3.5], "tips": {}}]
+        with patch.object(statpicks, "model_probs", return_value=None):
             statpicks.update(games, "t1")
-            self.assertEqual(games[0]["pick"], "1")
-            games[0]["odds"] = [2.6, 3.4, 2.6]
+            games[0]["odds"] = [3.5, 3.4, 2.0]
             statpicks.update(games, "t2")
-            statpicks.update(games, "t3")
         g = games[0]
-        self.assertEqual((g["first"], g["pick"], g["open"]), ("1", "2", [2.0, 3.4, 3.5]))
+        self.assertEqual((g["first"], g["pick"], g["second"]), ("1", "2", "X"))
         self.assertEqual(len(g["log"]), 2)
 
 unittest.main()

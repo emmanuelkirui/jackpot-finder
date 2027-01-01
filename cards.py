@@ -110,9 +110,6 @@ def refresh(old, new):
             for o, n in zip(old["games"], new["games"])]
     games, order = build(rows)
     merged = [{**o, **g, "open": o.get("open", o["odds"]), "first": o.get("first", o["pick"])} for o, g in zip(old["games"], games)]
-    for o, g in zip(old["games"], merged):
-        if "base" in o:  # statpicks.py decides these picks
-            g.update(pick=o["pick"], second=o["second"])
     moved = sum(o["odds"] != g["odds"] for o, g in zip(old["games"], merged))
     old.update(games=merged, doubleOrder=order, checked=f"{datetime.now(EAT):%d %b %Y, %H:%M} EAT")
     return moved

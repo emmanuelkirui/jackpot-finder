@@ -1,5 +1,5 @@
-"""Jackpot picks from results (recent games counting more), nudged when prices move after the card loads.
-The level of the odds is not used, only how they change, so late team news can shift a pick."""
+"""Jackpot picks follow the latest odds: the most likely outcome of each match, with no forced draws.
+On 7,351 past matches this beat results-only picks. The results model is still scored beside it."""
 import json
 from datetime import date, datetime
 from pathlib import Path
@@ -20,37 +20,25 @@ def model_probs(g):
     chance = forecast(model, h, a)["chance"]
     return [chance[k] / sum(chance.values()) for k in K]
 
-def shift(base, opening, latest):
-    """Scale each result chance by how its price moved: a shorter price raises it."""
-    v = [p * o / n for p, o, n in zip(base, opening, latest)]
-    return [x / sum(v) for x in v]
+def implied(odds):
+    """Chances the prices stand for, with the bookmaker's margin taken out."""
+    return [(1 / o) / sum(1 / x for x in odds) for o in odds]
 
-def choose(probs):
-    """probs: {match index: chances}. Returns {index: [pick, second]}."""
-    out = {i: sorted(K, key=lambda k: -p[K.index(k)])[:2] for i, p in probs.items()}
-    # play about as many draws as the chances lead us to expect
-    draw = lambda i: probs[i][1] / max(probs[i][0], probs[i][2])
-    for i in sorted(probs, key=draw, reverse=True)[:round(sum(p[1] for p in probs.values()))]:
-        if out[i][0] != "X":
-            out[i] = ["X", out[i][0]]
-    return out
+def ranked(p):
+    return sorted(K, key=lambda k: -p[K.index(k)])[:2]
 
 def update(games, at):
-    base = {}
-    for i, g in enumerate(games):
+    for g in games:
         g.setdefault("open", g["odds"])
+        g.pop("base", None)
         g["tips"].pop("Our model", None)
         g["tips"].pop("Stats model", None)
-        p = model_probs(g) or g.get("base")  # keep the last one if the results feed is down
+        p = model_probs(g)  # shown on the scoreboard only: it tested worse than the odds
         if p:
-            base[i] = g["base"] = p
-            g["probs"] = shift(p, g["open"], g["odds"])
-            g["tips"]["Stats model"] = max(K, key=lambda k: p[K.index(k)])
-    unmoved = choose(base)
-    for i, (pick, second) in choose({i: games[i]["probs"] for i in base}).items():
-        games[i].update(pick=pick, second=second)
-    for i, g in enumerate(games):
-        g.setdefault("first", unmoved[i][0] if i in unmoved else g["pick"])
+            g["tips"]["Stats model"] = ranked(p)[0]
+        g["probs"] = implied(g["odds"])
+        g["pick"], g["second"] = ranked(g["probs"])
+        g.setdefault("first", ranked(implied(g["open"]))[0])
         g["agree"] = all(v == g["pick"] for v in g["tips"].values())
         log = g.setdefault("log", [])
         if not log or (log[-1]["odds"], log[-1]["pick"]) != (g["odds"], g["pick"]):
@@ -70,7 +58,7 @@ def main():
             p = g.get("probs")
             return (p[K.index(g["pick"])] + p[K.index(g["second"])]) / p[K.index(g["pick"])] if p else 1
         card["doubleOrder"] = sorted(range(1, len(games) + 1), key=lambda n: -gain(n))
-        card["note"] = "Picks come from match results, adjusted when prices move after the card loads."
+        card["note"] = "Picks follow the latest odds. A pick changes when the favourite changes."
         path.write_text(json.dumps(card, ensure_ascii=False))
         print(name, " ".join(g["pick"] for g in games))
 

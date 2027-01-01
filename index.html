@@ -156,7 +156,7 @@ function why(h, a, pick, g) {
 const reason = (head, r) => `<div class="why"><p>${ico('info')} <b>${esc(head)}</b></p>${r.yes.length ? `<p class="for">${ico('check')} ${r.yes.map(esc).join('; ')}</p>` : ''}${r.no.length ? `<p class="against">${ico('x')} ${r.no.map(esc).join('; ')}</p>` : ''}</div>`;
 function reasonFor(g, pick) {
   const pct = Math.round(100 * chances(g)[K.indexOf(pick)]), f = forms[`${g.h}|${g.a}`];
-  const basis = g.probs ? (shifted(g) ? 'from results, adjusted for price moves' : 'from results so far') : 'from odds, as there is no results data';
+  const basis = g.probs ? 'from the latest odds' : 'from odds, as there is no results data';
   const head = wild[tab] ? `Why ${pick}: drawn at random (${pct}% chance ${basis})` : pick === 'X' ? `Why X: one of the likeliest draws ${basis} (${pct}%)` : `Why ${pick}: ${pct}% ${basis}`;
   const goals = f?.hs ? `<p>Goals a game, last five: ${esc(g.h)} ${+f.hs.gf} scored, ${+f.hs.ga} let in. ${esc(g.a)} ${+f.as.gf} scored, ${+f.as.ga} let in.</p>` : '';
   return reason(head, why(g.h, g.a, pick, g)) + `<div class="why">${goals}</div>`;
