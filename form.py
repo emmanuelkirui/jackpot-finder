@@ -107,6 +107,36 @@ def fpl_team(name, teams):
             return value
     return find(name, teams) if teams else None
 
+DERBIES = [{"Arsenal", "Tottenham"}, {"Liverpool", "Everton"}, {"Man City", "Man United"}, {"Newcastle", "Sunderland"},
+           {"Barcelona", "Real Madrid"}, {"Real Madrid", "Ath Madrid"}, {"Sevilla", "Betis"}, {"Inter", "Milan"}, {"Roma", "Lazio"},
+           {"Celtic", "Rangers"}, {"Hearts", "Hibernian"}, {"Granada", "Almeria"}]
+
+def standing(games, team, before):
+    """League position this season from results before a date (points deductions are not known)."""
+    table = {}
+    for day, h, a, hg, ag in games:
+        if date(2026, 7, 1) <= day < before:
+            for side, gf, ga in ((h, hg, ag), (a, ag, hg)):
+                row = table.setdefault(side, [0, 0, 0])
+                row[0] += 3 if gf > ga else 1 if gf == ga else 0
+                row[1] += gf - ga
+                row[2] += 1
+    if team not in table:
+        return {}
+    order = sorted(table, key=lambda t: (-table[t][0], -table[t][1], t))
+    pos, n = order.index(team) + 1, len(order)
+    edge = max(3, round(n * 0.22))
+    zone = "Near the top" if pos <= edge else "Near the bottom" if pos > n - edge else "Mid-table"
+    return {"pos": pos, "of": n, "played": table[team][2], "zone": zone}
+
+def motive(games, team):
+    mine = [g for g in reversed(games) if team in g[1:3]]
+    results = ["D" if hg == ag else "W" if (hg > ag) == (team == h) else "L" for _, h, _, hg, ag in mine]
+    unbeaten = next((i for i, r in enumerate(results) if r == "L"), len(results))
+    winless = next((i for i, r in enumerate(results) if r == "W"), len(results))
+    streak = f"{unbeaten} unbeaten" if unbeaten >= 3 else f"{winless} without a win" if winless >= 3 else ""
+    return {**standing(games, team, date.max), "streak": streak, "last": str(mine[0][0]) if mine else None}
+
 def read(name, default):
     path = Path(f"data/{name}.json")
     return json.loads(path.read_text()) if path.exists() else default
@@ -136,7 +166,8 @@ def main():
         if h:
             h2h = [f"{d:%d %b %Y}: {x} {hg}-{ag} {y}" for d, x, y, hg, ag in reversed(games) if {x, y} == {h, a}][:3]
             out[f"{home}|{away}"] = {"h": recent(games, h), "a": recent(games, a), "h2h": h2h,
-                                     "hs": stats(games, h), "as": stats(games, a)}
+                                     "hs": stats(games, h), "as": stats(games, a),
+                                     "m": {"h": motive(games, h), "a": motive(games, a), "derby": {h, a} in DERBIES}}
             th, ta = fpl_team(home, news), fpl_team(away, news)
             if league in ("Premier League", "premier-league") and th and ta:
                 out[f"{home}|{away}"]["news"] = {"h": news[th], "a": news[ta]}

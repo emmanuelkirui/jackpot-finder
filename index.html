@@ -76,6 +76,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 .st{width:100%;border-collapse:collapse}.st td,.st th{border-bottom:1px solid var(--line);padding:.25rem;text-align:left}.st td+td,.st th+th{text-align:right}
 .sms{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;border-radius:8px;background:var(--go);color:#fff;font-weight:600;text-decoration:none}
 .moved{font-size:.85rem;color:var(--split);margin:.3rem 0}#left{font-weight:700}
+.stakes{font-size:.85rem;margin:.5rem 0;padding:.4rem .6rem;border-left:3px solid var(--go);background:#8881;border-radius:0 8px 8px 0}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -112,6 +113,14 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
 let live = {};
+const stakes = (h, a, kickoff) => {
+  const m = forms[`${h}|${a}`]?.m; if (!m?.h?.pos || !m?.a?.pos) return '';
+  const line = (n, x) => { const rest = x.last && kickoff ? Math.round((Date.parse(String(kickoff).slice(0, 10)) - Date.parse(x.last)) / 864e5) : null;
+    return `<div><b>${esc(n)}</b>: ${+x.pos} of ${+x.of}, ${esc(x.zone.toLowerCase())}${x.streak ? `, ${esc(x.streak)}` : ''}${rest > 0 ? `, ${rest} days since last league game` : ''}</div>`; };
+  const hot = x => x.zone !== 'Mid-table';
+  const more = hot(m.h) && !hot(m.a) ? h : hot(m.a) && !hot(m.h) ? a : '';
+  return `<div class="stakes">${m.derby ? '<b>Local derby.</b> ' : ''}<b>${more ? `More to play for: ${esc(more)}` : 'Motivation: no clear edge'}</b>${line(h, m.h)}${line(a, m.a)}</div>`;
+};
 const moved = g => {
   if (!g.open) return '';
   const odds = g.open.map((o, i) => o === g.odds[i] ? '' : `${K[i]}: ${o.toFixed(2)} → ${g.odds[i].toFixed(2)}`).filter(Boolean).join(', ');
@@ -187,7 +196,7 @@ function slipView(s) {
     const s = live[`${g.h}|${g.a}`];
     if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${moved(g)}${form(g.h, g.a)}${extras(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
@@ -202,7 +211,7 @@ function slipView(s) {
 const matchView = () => {
   const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
   return matches.filter(m => m.date >= today && has(m.home, m.away, m.league, LG[m.league], m.date)).map(m =>
-    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}${form(m.home, m.away)}${extras(m.home, m.away)}</article>`).join('');
+    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}${stakes(m.home, m.away, m.date)}${form(m.home, m.away)}${extras(m.home, m.away)}</article>`).join('');
 };
 const pastView = () => past.map(e => {
   const p = e.predictions?.picks || [], graded = e.fixtures.filter((f,i) => f.result && p[i]);
