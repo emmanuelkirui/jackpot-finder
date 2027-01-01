@@ -665,7 +665,7 @@
    "league": "serie-a",
    "home": "AS Roma",
    "away": "Frosinone Calcio",
-   "over25": 86,
+   "over25": 85,
    "btts": 76,
    "pick": "1",
    "top": "1",
@@ -1139,7 +1139,7 @@
    "top": "1",
    "chance": {
     "1": 37,
-    "X": 32,
+    "X": 31,
     "2": 31
    }
   },
@@ -1157,8 +1157,98 @@
     "X": 23,
     "2": 36
    }
+  },
+  {
+   "date": "2027-01-09",
+   "league": "bundesliga",
+   "home": "VfB Stuttgart",
+   "away": "FC Augsburg",
+   "over25": 75,
+   "btts": 72,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 54,
+    "X": 20,
+    "2": 27
+   }
+  },
+  {
+   "date": "2027-01-09",
+   "league": "bundesliga",
+   "home": "1. FC K\u00f6ln",
+   "away": "SC Freiburg",
+   "over25": 55,
+   "btts": 58,
+   "pick": "12",
+   "top": "2",
+   "chance": {
+    "1": 37,
+    "X": 25,
+    "2": 38
+   }
+  },
+  {
+   "date": "2027-01-09",
+   "league": "bundesliga",
+   "home": "TSG 1899 Hoffenheim",
+   "away": "SV 07 Elversberg",
+   "over25": 78,
+   "btts": 74,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 55,
+    "X": 19,
+    "2": 26
+   }
+  },
+  {
+   "date": "2027-01-09",
+   "league": "bundesliga",
+   "home": "Borussia Dortmund",
+   "away": "1. FSV Mainz 05",
+   "over25": 61,
+   "btts": 52,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 69,
+    "X": 18,
+    "2": 13
+   }
+  },
+  {
+   "date": "2027-01-09",
+   "league": "bundesliga",
+   "home": "SV Werder Bremen",
+   "away": "1. FC Union Berlin",
+   "over25": 59,
+   "btts": 55,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 63,
+    "X": 20,
+    "2": 17
+   }
+  },
+  {
+   "date": "2027-01-09",
+   "league": "bundesliga",
+   "home": "SC Paderborn 07",
+   "away": "RB Leipzig",
+   "over25": 70,
+   "btts": 69,
+   "pick": "12",
+   "top": "2",
+   "chance": {
+    "1": 33,
+    "X": 22,
+    "2": 46
+   }
   }
  ],
  "odds_status": "132 priced fixtures",
- "checked": "2026-12-31"
+ "checked": "2027-01-01"
 }
