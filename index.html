@@ -95,6 +95,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 <main>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
+<div id="mode" hidden><button id="crazy">🎲 Crazy line</button> <button id="calm" hidden>Back to app picks</button></div>
 <p id="tally" role="status"></p>
 <div class="grid" id="list"></div>
 <p><button id="run2">Run a new search</button></p>
@@ -113,6 +114,18 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
 let live = {};
+const wild = {};
+const chances = g => { const v = g.odds.map(o => 1 / o), t = v[0] + v[1] + v[2]; return v.map(x => x / t); };
+const dog = g => g.odds[0] > g.odds[2] ? 0 : 2;
+function crazyLine(games) {
+  const wantX = Math.round(games.reduce((s, g) => s + chances(g)[1], 0)), wantDog = Math.round(games.reduce((s, g) => s + chances(g)[dog(g)], 0));
+  let line;
+  for (let tries = 0; tries < 5000; tries++) {
+    line = games.map(g => { const q = chances(g), r = Math.random(); return r < q[0] ? 0 : r < q[0] + q[1] ? 1 : 2; });
+    if (line.filter(k => k === 1).length === wantX && Math.abs(line.filter((k, i) => k === dog(games[i])).length - wantDog) <= 1) break;
+  }
+  return line.map(k => K[k]);
+}
 const stakes = (h, a, kickoff) => {
   const m = forms[`${h}|${a}`]?.m; if (!m?.h?.pos || !m?.a?.pos) return '';
   const line = (n, x) => { const rest = x.last && kickoff ? Math.round((Date.parse(String(kickoff).slice(0, 10)) - Date.parse(x.last)) / 864e5) : null;
@@ -188,7 +201,9 @@ function slipView(s) {
   const n = +$('dbl').value, doubled = s.doubleOrder.slice(0, n);
   let chance = 1, done = 0, won = 0; const lines = [], sels = [];
   const html = s.games.map((g, i) => {
-    const sel = doubled.includes(i+1) ? K.filter(k => k === g.pick || k === g.second).join('') : g.pick;
+    const base = wild[tab]?.[i] ?? g.pick, extra = base === g.second ? g.pick : base === g.pick ? g.second : g.pick;
+    const sel = doubled.includes(i+1) ? K.filter(k => k === base || k === extra).join('') : base;
+    const upset = base === K[dog(g)] && g.odds[0] !== g.odds[2];
     const inv = g.odds.map(o => 1/o), total = inv[0] + inv[1] + inv[2];
     chance *= inv.reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v/total : 0), 0);
     lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
@@ -196,7 +211,7 @@ function slipView(s) {
     const s = live[`${g.h}|${g.a}`];
     if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${g.agree?'Sources agree':'Sources split'}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
@@ -227,6 +242,8 @@ function render() {
   const view = coupon ? (card ? slipView(card) : '') : tab === 'matches' ? matchView() : tab === 'acca' ? accaView() : tab === 'board' ? boardView() : pastView();
   $('list').innerHTML = view || '<p>Nothing to show. Clear the search or run a new search.</p>';
   $('bar').hidden = !card;
+  $('mode').hidden = !card;
+  $('calm').hidden = !wild[tab];
   clocks();
   $('title').textContent = card ? `${card.title}, ${card.prize}` : 'Jackpot finder';
   $('sub').textContent = !card ? '' : Date.now() < Date.parse(card.closes) ? `${card.games.length} matches. Closes ${new Date(card.closes).toLocaleString('en-GB', {timeZone:'Africa/Nairobi', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} EAT.` : 'This card has started. The next one loads after SportPesa publishes it.';
@@ -380,4 +397,6 @@ $('install').onclick = () => {
   if (installer) { installer.prompt(); installer = null; }
   else say('iPhone: tap Share, then Add to Home Screen. Android: browser menu, then Add to Home screen.');
 };
+$('crazy').onclick = () => { wild[tab] = crazyLine(cards[tab].games); $('list').classList.remove('enter'); render(); enter(); };
+$('calm').onclick = () => { delete wild[tab]; render(); };
 </script></body></html>
