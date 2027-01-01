@@ -272,7 +272,7 @@ function slipView(s) {
     const s = live[`${g.h}|${g.a}`];
     if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${own ? 'Your pick' : wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset && !own ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${(own ? (on, under) => tapBoxes(i, on, under) : boxes)(sel, g.probs && !own ? g.probs.map(v => Math.round(100 * v) + '%') : g.odds.map(o => o.toFixed(2)))}${own ? `<small>App pick: ${esc(g.pick)}</small>` : reasonFor(g, base)}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}</article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${own ? 'Your pick' : wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset && !own ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${(own ? (on, under) => tapBoxes(i, on, under) : boxes)(sel, g.odds.map(o => o.toFixed(2)))}${own ? `<small>App pick: ${esc(g.pick)}</small>` : reasonFor(g, base)}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}</article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
