@@ -79,6 +79,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 .stakes{font-size:.85rem;margin:.5rem 0;padding:.4rem .6rem;border-left:3px solid var(--go);background:#8881;border-radius:0 8px 8px 0}
 .ic{width:1.1em;height:1.1em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic.red{color:#d32f2f}.ic.yellow{color:#e0a800}
 .why{font-size:.85rem;margin:.5rem 0}.why p{margin:.2rem 0;color:var(--ink)}.why .for{color:var(--go)}.why .against{color:var(--split)}
+.boxes button{border:1px solid var(--line);border-radius:6px;padding:.3rem;font-weight:600;min-height:48px}.boxes button.on{background:var(--go);border-color:var(--go);color:#fff}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -97,7 +98,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 <main>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
-<div id="mode" hidden><button id="crazy">Crazy line</button> <button id="calm" hidden>Back to app picks</button></div>
+<div id="mode" hidden><button id="crazy">Crazy line</button> <button id="calm" hidden>Back to app picks</button> <button id="own">Pick my own</button> <button id="fill" hidden>Start from app picks</button> <button id="wipe" hidden>Clear</button></div>
 <p id="tally" role="status"></p>
 <div class="grid" id="list"></div>
 <p><button id="run2">Run a new search</button></p>
@@ -165,7 +166,7 @@ function legWhy(m, tip) {
   const pick = tip === 'Draw' ? 'X' : tip.startsWith(m.home) || tip === '1X' ? '1' : tip.startsWith(m.away) || tip === 'X2' ? '2' : null;
   return (pick && why(m.home, m.away, pick).yes.slice(0, 2).join('; ')) || 'Based on our model’s numbers';
 }
-const wild = {};
+const wild = {}, picking = {};
 const chances = g => { if (g.probs) return g.probs; const v = g.odds.map(o => 1 / o), t = v[0] + v[1] + v[2]; return v.map(x => x / t); };
 const dog = g => chances(g)[0] < chances(g)[2] ? 0 : 2;
 function crazyLine(games) {
@@ -253,7 +254,8 @@ function slipView(s) {
   let chance = 1, done = 0, won = 0; const lines = [], sels = [];
   const html = s.games.map((g, i) => {
     const base = wild[tab]?.[i] ?? g.pick, extra = base === g.second ? g.pick : base === g.pick ? g.second : g.pick;
-    const sel = doubled.includes(i+1) ? K.filter(k => k === base || k === extra).join('') : base;
+    const own = picking[tab];
+    const sel = own ? (own.picks[i] || '') : doubled.includes(i+1) ? K.filter(k => k === base || k === extra).join('') : base;
     const upset = base === K[dog(g)] && chances(g)[0] !== chances(g)[2];
     chance *= chances(g).reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v : 0), 0);
     lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
@@ -261,7 +263,7 @@ function slipView(s) {
     const s = live[`${g.h}|${g.a}`];
     if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.probs ? g.probs.map(v => Math.round(100 * v) + '%') : g.odds.map(o => o.toFixed(2)))}${reasonFor(g, base)}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}</article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${own ? 'Your pick' : wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset && !own ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${(own ? (on, under) => tapBoxes(i, on, under) : boxes)(sel, g.probs ? g.probs.map(v => Math.round(100 * v) + '%') : g.odds.map(o => o.toFixed(2)))}${own ? `<small>App pick: ${esc(g.pick)}</small>` : reasonFor(g, base)}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}</article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
@@ -271,6 +273,16 @@ function slipView(s) {
   $('tally').textContent = done ? `Results so far: ${won} of ${done} correct.` : '';
   $('stake').textContent = 'KSh ' + (99 * 2 ** n).toLocaleString('en-KE');
   $('odds').textContent = '1 in ' + Math.round(1 / chance).toLocaleString('en-KE');
+  const own = picking[tab];
+  if (own) {
+    const chosen = sels.filter(Boolean).length, left = s.games.length - chosen;
+    const cost = (99 * sels.reduce((v, x) => v * (x.length || 1), 1)).toLocaleString('en-KE');
+    $('stake').textContent = 'KSh ' + cost;
+    if (left) $('odds').textContent = '–';
+    $('tally').textContent = `You have chosen ${chosen} of ${s.games.length}.`;
+    if (left) $('sms').href = '#';
+    if (open) $('sms').innerHTML = ico('sms') + ' ' + (left ? `Choose ${left} more` : `Send SMS, KSh ${cost}`);
+  }
   return html;
 }
 const matchView = () => {
@@ -294,6 +306,10 @@ function render() {
   $('bar').hidden = !card;
   $('mode').hidden = !card;
   $('calm').hidden = !wild[tab];
+  const mine = !!picking[tab];
+  $('crazy').hidden = mine; $('fill').hidden = $('wipe').hidden = !mine;
+  $('own').innerHTML = ico('list') + ' ' + (mine ? 'Back to app picks' : 'Pick my own');
+  $('dbl').closest('label').hidden = mine;
   clocks();
   $('title').textContent = card ? `${card.title}, ${card.prize}` : 'Jackpot finder';
   $('sub').textContent = !card ? '' : Date.now() < Date.parse(card.closes) ? `${card.games.length} matches. Closes ${new Date(card.closes).toLocaleString('en-GB', {timeZone:'Africa/Nairobi', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} EAT.` : 'This card has started. The next one loads after SportPesa publishes it.';
@@ -451,4 +467,21 @@ $('crazy').onclick = () => { wild[tab] = crazyLine(cards[tab].games); $('list').
 $('calm').onclick = () => { delete wild[tab]; render(); };
 for (const [sel, n] of [['[data-t=slip]','cal'], ['[data-t=mega]','trophy'], ['[data-t=acca]','layers'], ['[data-t=matches]','list'], ['[data-t=past]','clock'], ['[data-t=board]','chart'], ['#run','search'], ['#run2','search'], ['#install','plus'], ['#crazy','dice'], ['#copy','copy']])
   document.querySelector(sel)?.insertAdjacentHTML('afterbegin', ico(n) + ' ');
+const tapBoxes = (i, on, under) => `<div class="boxes">${K.map((k, j) => `<button class="${on.includes(k) ? 'on' : ''}" aria-pressed="${on.includes(k)}" data-g="${i}" data-k="${k}">${k}<i>${esc(under[j])}</i></button>`).join('')}</div>`;
+const slot = () => 'jfMine:' + cards[tab].closes;
+const saved = () => { try { return JSON.parse(localStorage.getItem(slot())) || []; } catch { return []; } };
+const keepMine = picks => { picking[tab].picks = picks; try { localStorage.setItem(slot(), JSON.stringify(picks)); } catch {} $('list').classList.remove('enter'); render(); };
+$('own').onclick = () => { delete wild[tab]; picking[tab] = picking[tab] ? null : {picks: saved()}; $('list').classList.remove('enter'); render(); };
+$('fill').onclick = () => keepMine(cards[tab].games.map(g => g.pick));
+$('wipe').onclick = () => keepMine([]);
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b || !picking[tab]) return;
+  const picks = [...picking[tab].picks], i = +b.dataset.g, k = b.dataset.k, cur = picks[i] || '';
+  if (!cur.includes(k)) {
+    if (cur.length >= 2) return say('Choose at most two results per match.');
+    if (cur.length === 1 && picks.filter(x => x?.length > 1).length >= 7) return say('You can have at most 7 double chances.');
+  }
+  picks[i] = K.filter(x => x === k ? !cur.includes(k) : cur.includes(x)).join('');
+  keepMine(picks);
+});
 </script></body></html>
