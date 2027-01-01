@@ -79,8 +79,8 @@
      "kickoff": "2027-01-01T18:00:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "X",
+     "score": "1-1",
      "league": "League One"
     },
     {
@@ -89,8 +89,8 @@
      "kickoff": "2027-01-01T18:00:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "X",
+     "score": "1-1",
      "league": "Championship"
     },
     {
@@ -99,8 +99,8 @@
      "kickoff": "2027-01-01T18:00:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "2",
+     "score": "0-2",
      "league": "League One"
     },
     {
@@ -109,8 +109,8 @@
      "kickoff": "2027-01-01T18:00:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "2",
+     "score": "1-2",
      "league": "League One"
     },
     {
@@ -119,8 +119,8 @@
      "kickoff": "2027-01-01T18:00:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "1",
+     "score": "1-0",
      "league": "League One"
     },
     {
@@ -129,8 +129,8 @@
      "kickoff": "2027-01-01T18:00:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "2",
+     "score": "1-2",
      "league": "League One"
     },
     {
@@ -139,8 +139,8 @@
      "kickoff": "2027-01-01T18:00:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "X",
+     "score": "2-2",
      "league": "League One"
     },
     {
@@ -149,8 +149,8 @@
      "kickoff": "2027-01-01T18:00:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "2",
+     "score": "0-3",
      "league": "League One"
     },
     {
@@ -159,8 +159,8 @@
      "kickoff": "2027-01-01T20:30:00+03:00",
      "competition": "",
      "verified": false,
-     "result": null,
-     "score": null,
+     "result": "1",
+     "score": "4-2",
      "league": "Championship"
     }
    ],
@@ -453,7 +453,7 @@
     }
    ],
    "predictions": {
-    "made": "2027-01-01T15:52:39+00:00",
+    "made": "2027-01-01T20:08:20+00:00",
     "picks": [
      "X",
      "X",
@@ -468,8 +468,8 @@
      "X",
      "1",
      "X",
-     "2",
      "X",
+     "1",
      "2",
      "2"
     ]
@@ -519,7 +519,7 @@
      "2",
      "2",
      "1",
-     "",
+     "1",
      "2",
      "1",
      "2",
@@ -546,15 +546,15 @@
      "X",
      "1",
      "X",
-     "2",
      "X",
+     "1",
      "2",
      "2"
     ]
    }
   }
  ],
- "last_run": "2027-01-01T18:51:06+03:00",
+ "last_run": "2027-01-01T23:06:02+03:00",
  "log": [
   "Official feed: failed (unreachable or disallowed by robots.txt: https://jackpot-offer-api.ke.sportpesa.com/api/jackpots/active)",
   "Web search: failed (BRAVE_API_KEY not set)",
