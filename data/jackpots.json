@@ -453,25 +453,25 @@
     }
    ],
    "predictions": {
-    "made": "2027-01-01T20:08:20+00:00",
+    "made": "2027-01-01T20:27:21+00:00",
     "picks": [
-     "X",
-     "X",
+     "2",
+     "1",
+     "2",
+     "2",
+     "1",
+     "1",
+     "2",
+     "1",
      "2",
      "1",
      "1",
      "1",
-     "2",
      "1",
      "1",
      "1",
-     "X",
      "1",
-     "X",
-     "X",
-     "1",
-     "2",
-     "2"
+     "1"
     ]
    },
    "tips": {
@@ -533,28 +533,28 @@
      "1"
     ],
     "App pick": [
-     "X",
-     "X",
+     "2",
+     "1",
+     "2",
+     "2",
+     "1",
+     "1",
+     "2",
+     "1",
      "2",
      "1",
      "1",
      "1",
-     "2",
      "1",
      "1",
      "1",
-     "X",
      "1",
-     "X",
-     "X",
-     "1",
-     "2",
-     "2"
+     "1"
     ]
    }
   }
  ],
- "last_run": "2027-01-01T23:06:02+03:00",
+ "last_run": "2027-01-01T23:25:07+03:00",
  "log": [
   "Official feed: failed (unreachable or disallowed by robots.txt: https://jackpot-offer-api.ke.sportpesa.com/api/jackpots/active)",
   "Web search: failed (BRAVE_API_KEY not set)",
