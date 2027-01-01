@@ -77,6 +77,8 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 .sms{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;border-radius:8px;background:var(--go);color:#fff;font-weight:600;text-decoration:none}
 .moved{font-size:.85rem;color:var(--split);margin:.3rem 0}#left{font-weight:700}
 .stakes{font-size:.85rem;margin:.5rem 0;padding:.4rem .6rem;border-left:3px solid var(--go);background:#8881;border-radius:0 8px 8px 0}
+.ic{width:1.1em;height:1.1em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic.red{color:#d32f2f}.ic.yellow{color:#e0a800}
+.why{font-size:.85rem;margin:.5rem 0}.why p{margin:.2rem 0;color:var(--ink)}.why .for{color:var(--go)}.why .against{color:var(--split)}
 </style></head><body>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
 <div id="veil"></div>
@@ -95,7 +97,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 <main>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
-<div id="mode" hidden><button id="crazy">🎲 Crazy line</button> <button id="calm" hidden>Back to app picks</button></div>
+<div id="mode" hidden><button id="crazy">Crazy line</button> <button id="calm" hidden>Back to app picks</button></div>
 <p id="tally" role="status"></p>
 <div class="grid" id="list"></div>
 <p><button id="run2">Run a new search</button></p>
@@ -114,6 +116,55 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const K = ['1','X','2'];
 let live = {};
+const IC = {
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="3"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.6-1.4 4.1H9.9L8.5 10.6zM12 8V3M15.5 10.6 20 9M14 14.7l3 4M10 14.7l-3 4M8.5 10.6 4 9"/>',
+  card: '<rect x="7" y="3" width="10" height="18" rx="2" style="fill:currentColor"/>',
+  warn: '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>', check: '<path d="M4 12.5l5 5L20 6.5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>', sms: '<path d="M4 5h16v12H9l-5 4z"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+  plus: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'};
+const ico = (n, tone = '') => `<svg class="ic ${tone}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const formPts = l => l.reduce((s, x) => s + (x.r === 'W' ? 3 : x.r === 'D' ? 1 : 0), 0);
+function why(h, a, pick, g) {
+  const f = forms[`${h}|${a}`], yes = [], no = [];
+  const add = (ok, good, bad) => (ok ? yes : no).push(ok ? good : bad);
+  const side = pick === '1' ? 0 : 1;
+  if (f?.h?.length && f?.a?.length) {
+    const pts = [formPts(f.h), formPts(f.a)];
+    if (pick === 'X') add(Math.abs(pts[0] - pts[1]) <= 3, `similar form (${pts[0]} v ${pts[1]} points)`, `form differs (${pts[0]} v ${pts[1]} points)`);
+    else add(pts[side] > pts[1 - side], `better form (${pts[side]} v ${pts[1 - side]} points)`, `form is not better (${pts[side]} v ${pts[1 - side]} points)`);
+    if (f.m?.h?.pos && f.m?.a?.pos) {
+      const pos = [f.m.h.pos, f.m.a.pos];
+      if (pick === 'X') add(Math.abs(pos[0] - pos[1]) <= 4, `close in the table (${pos[0]} and ${pos[1]})`, `far apart in the table (${pos[0]} and ${pos[1]})`);
+      else add(pos[side] < pos[1 - side], `higher in the table (${pos[side]} v ${pos[1 - side]})`, `lower in the table (${pos[side]} v ${pos[1 - side]})`);
+    }
+  }
+  if (f?.news && pick !== 'X') {
+    const out = [f.news.h, f.news.a].map(l => l.filter(x => x.s !== 'd').length);
+    add(out[side] < out[1 - side], `fewer players out (${out[side]} v ${out[1 - side]})`, `no injury advantage (${out[side]} out v ${out[1 - side]})`);
+  }
+  for (const [n, v] of Object.entries(g?.tips || {})) add(v.includes(pick), v.length > 1 ? `${n} allows it (${v})` : `${n} agrees`, `${n} picks ${v}`);
+  return {yes, no};
+}
+const reason = (head, r) => `<div class="why"><p>${ico('info')} <b>${esc(head)}</b></p>${r.yes.length ? `<p class="for">${ico('check')} ${r.yes.map(esc).join('; ')}</p>` : ''}${r.no.length ? `<p class="against">${ico('x')} ${r.no.map(esc).join('; ')}</p>` : ''}</div>`;
+function reasonFor(g, pick) {
+  const q = chances(g), i = K.indexOf(pick), pct = Math.round(100 * q[i]);
+  const head = wild[tab] ? `Why ${pick}: drawn at random, weighted by the odds (${pct}% chance)`
+    : pick === 'X' ? `Why X: one of the likeliest draws on this card (${pct}%)`
+    : q[i] === Math.max(...q) ? `Why ${pick}: favourite on SportPesa odds (${pct}%)` : `Why ${pick}: SportPesa odds give it ${pct}%`;
+  return reason(head, why(g.h, g.a, pick, g));
+}
+function legWhy(m, tip) {
+  const f = forms[`${m.home}|${m.away}`];
+  if (/Over|Both/.test(tip)) { const k = tip.startsWith('Over') ? 'o' : 'b'; return f?.hs ? `Last five: ${f.hs[k]} and ${f.as[k]} games landed this` : 'Based on our goals model'; }
+  const pick = tip === 'Draw' ? 'X' : tip.startsWith(m.home) || tip === '1X' ? '1' : tip.startsWith(m.away) || tip === 'X2' ? '2' : null;
+  return (pick && why(m.home, m.away, pick).yes.slice(0, 2).join('; ')) || 'Based on our model’s numbers';
+}
 const wild = {};
 const chances = g => { const v = g.odds.map(o => 1 / o), t = v[0] + v[1] + v[2]; return v.map(x => x / t); };
 const dog = g => g.odds[0] > g.odds[2] ? 0 : 2;
@@ -161,7 +212,7 @@ const extras = (h, a) => {
   const rows = [['Goals scored','gf'], ['Goals let in','ga'], ['Yellow cards','y'], ['Red cards, total','r'], ['Corners','c'], ['Shots on target','t'], ['Over 2.5 goals, of 5','o'], ['Both scored, of 5','b']];
   const who = {i:'Injured', d:'Doubtful', s:'Suspended'};
   const news = f.news ? [[h, f.news.h], [a, f.news.a]].map(([n, l]) => `<p><b>${esc(n)}</b><br>${l.length ? l.map(p => `${who[p.s]}: ${esc(p.p)} ${p.n ? `(${esc(p.n)})` : ''}`).join('<br>') : 'No injuries or bans listed.'}</p>`).join('') : '<p>No free injury list for this league. Use the search link below.</p>';
-  const sent = [f.hs.redlast && h, f.as.redlast && a].filter(Boolean).map(n => `<p>⚠ ${esc(n)} had a red card last match, so a player may be banned.</p>`).join('');
+  const sent = [f.hs.redlast && h, f.as.redlast && a].filter(Boolean).map(n => `<p>${ico('warn', 'yellow')} ${esc(n)} had a red card last match, so a player may be banned.</p>`).join('');
   return `<details><summary>Injuries, bookings and stats</summary>${news}${sent}<table class="st"><tr><th>Last 5 games</th><th>Home</th><th>Away</th></tr>${rows.map(([n, k]) => `<tr><td>${n}</td><td>${esc(f.hs[k] ?? '–')}</td><td>${esc(f.as[k] ?? '–')}</td></tr>`).join('')}</table>${link}</details>`;
 };
 const result = s => s.h > s.a ? '1' : s.h < s.a ? '2' : 'X';
@@ -171,7 +222,7 @@ const scoreRow = (g, sel) => {
   if (!s || s.state === 'pre') return '<div class="score">Kicked off. Waiting for the score.</div>';
   if (s.state === 'off') return `<div class="score">${esc(s.clock)}</div>`;
   const ok = sel.includes(result(s)), on = s.state === 'in';
-  return `<div class="score ${ok ? 'won' : 'lost'}"><span>${on ? '<i class="dot"></i> LIVE ' : ''}${esc(s.clock)}</span><b>${+s.h} - ${+s.a}</b><span>${ok ? (on ? 'On track' : '✓ Correct') : (on ? 'Behind' : '✗ Missed')}</span></div>${s.ev?.length ? `<details><summary>Goals and cards</summary><p>${s.ev.map(esc).join('<br>')}</p></details>` : ''}`;
+  return `<div class="score ${ok ? 'won' : 'lost'}"><span>${on ? '<i class="dot"></i> LIVE ' : ''}${esc(s.clock)}</span><b>${+s.h} - ${+s.a}</b><span>${ok ? (on ? 'On track' : ico('check') + ' Correct') : (on ? 'Behind' : ico('x') + ' Missed')}</span></div>${s.ev?.length ? `<details><summary>Goals and cards</summary><p>${s.ev.map(e => esc(e).replace(/\u{1F7E5}/gu, ico('card', 'red')).replace(/\u{1F7E8}/gu, ico('card', 'yellow')).replace(/\u26BD/g, ico('ball'))).join('<br>')}</p></details>` : ''}`;
 };
 const clean = v => v.replace(/Utd/g, 'United').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !['fc','cf','sc','ac','afc','fk','sk','gd','cd','ud','de','u','club'].includes(w)).join(' ');
 const hit = (t, name) => [t.displayName, t.shortDisplayName, t.name, t.location].some(v => { const a = clean(v || ''), b = clean(name); return a && b && (` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `)); });
@@ -211,13 +262,13 @@ function slipView(s) {
     const s = live[`${g.h}|${g.a}`];
     if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}<small>${Object.entries(g.tips).map(([k,v]) => `${esc(k)}: ${esc(v)}`).join('. ')}</small></article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${reasonFor(g, base)}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}</article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;
   const open = Date.now() < Date.parse(s.closes), code = (tab === 'mega' ? 'MJP#' : 'JP#') + sels.join('#');
   $('sms').href = open ? `sms:79079?&body=${encodeURIComponent(code)}` : '#';
-  $('sms').textContent = open ? `Send SMS, KSh ${(99 * 2 ** n).toLocaleString('en-KE')}` : 'Card closed';
+  $('sms').innerHTML = ico('sms') + ' ' + (open ? `Send SMS, KSh ${(99 * 2 ** n).toLocaleString('en-KE')}` : 'Card closed');
   $('tally').textContent = done ? `Results so far: ${won} of ${done} correct.` : '';
   $('stake').textContent = 'KSh ' + (99 * 2 ** n).toLocaleString('en-KE');
   $('odds').textContent = '1 in ' + Math.round(1 / chance).toLocaleString('en-KE');
@@ -226,14 +277,14 @@ function slipView(s) {
 const matchView = () => {
   const today = new Date().toLocaleDateString('en-CA', {timeZone:'Africa/Nairobi'});
   return matches.filter(m => m.date >= today && has(m.home, m.away, m.league, LG[m.league], m.date)).map(m =>
-    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}${stakes(m.home, m.away, m.date)}${form(m.home, m.away)}${extras(m.home, m.away)}</article>`).join('');
+    `<article><small>${esc(m.date)}</small> ${badge(m.league)}<h3>${esc(m.home)} v ${esc(m.away)}</h3>${boxes(m.pick, K.map(k => +m.chance[k] + '%'))}${reason(`Why ${m.pick}: our model gives it ${K.filter(k => m.pick.includes(k)).reduce((s, k) => s + +m.chance[k], 0)}%`, why(m.home, m.away, m.top || m.pick[0]))}${stakes(m.home, m.away, m.date)}${form(m.home, m.away)}${extras(m.home, m.away)}</article>`).join('');
 };
 const pastView = () => past.map(e => {
   const p = e.predictions?.picks || [], graded = e.fixtures.filter((f,i) => f.result && p[i]);
   const hits = e.fixtures.filter((f,i) => f.result && p[i]?.includes(f.result)).length;
   const state = e.fixtures.every(f => f.result) ? 'played' : 'upcoming or awaiting results';
   if (!has(e.id, e.type, state, e.discovered, ...e.fixtures.flatMap(f => [f.home, f.away, f.kickoff]))) return '';
-  return `<article><h3>${e.type === 'mega' ? 'Mega' : 'Midweek'} Jackpot, ${esc(e.fixtures[0].kickoff.slice(0,10))}</h3><small>${e.fixtures.length} fixtures, ${state}. Found ${esc(e.discovered.slice(0,10))}, updated ${esc(e.updated.slice(0,10))}. ${graded.length ? `Picks covered ${hits} of ${graded.length}.` : 'Not graded yet.'}</small><ol>${e.fixtures.map((f,i) => `<li>${esc(f.home)} v ${esc(f.away)}: ${esc(p[i] || 'no pick')}${f.result ? `, ${esc(f.score)} ${p[i]?.includes(f.result) ? '✓' : '✗'}` : ''}</li>`).join('')}</ol></article>`;
+  return `<article><h3>${e.type === 'mega' ? 'Mega' : 'Midweek'} Jackpot, ${esc(e.fixtures[0].kickoff.slice(0,10))}</h3><small>${e.fixtures.length} fixtures, ${state}. Found ${esc(e.discovered.slice(0,10))}, updated ${esc(e.updated.slice(0,10))}. ${graded.length ? `Picks covered ${hits} of ${graded.length}.` : 'Not graded yet.'}</small><ol>${e.fixtures.map((f,i) => `<li>${esc(f.home)} v ${esc(f.away)}: ${esc(p[i] || 'no pick')}${f.result ? `, ${esc(f.score)} ${p[i]?.includes(f.result) ? ico('check') : ico('x')}` : ''}</li>`).join('')}</ol></article>`;
 }).join('');
 
 function render() {
@@ -263,7 +314,7 @@ $('dbl').oninput = () => {
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; }
   catch { $('copy').textContent = 'Copy not allowed'; }
-  setTimeout(() => $('copy').textContent = 'Copy picks', 2000);
+  setTimeout(() => $('copy').innerHTML = ico('copy') + ' Copy picks', 2000);
 };
 (async () => {
   const [s, g, m, j, fm] = await Promise.all(['slip.json','mega.json','matches.json','jackpots.json','form.json'].map(get)); if (fm) forms = fm.games;
@@ -322,7 +373,7 @@ function accaView() {
     const approx = legs.some(l => l[4]) ? '≈' : '';
     accas.push(`${name}\n` + legs.map(([m, tip,, o, est]) => `${m.home} v ${m.away}: ${tip}${o ? ` @ ${est || ''}${o.toFixed(2)}` : ''}`).join('\n') + (total ? `\nTotal odds ${approx}${total.toFixed(2)}` : ''));
     const money = total ? `<p>Total odds <b>${approx}${total.toFixed(2)}</b><br>KSh 100 returns about <b>KSh ${Math.round(100 * total).toLocaleString('en-KE')}</b> before tax.</p>` : '<p>No total: bookmaker odds are not available for every selection.</p>';
-    return `<article class="${p > .2 ? 'agree' : 'split'}"><h3>${name}</h3><ol class="legs">${legs.map(([m, tip, c, o, est]) => `<li><b>${esc(tip)}</b> (${+c}%)${o ? ` <b>@ ${est || ''}${o.toFixed(2)}</b>` : ''}<br><small>${esc(m.date)}: ${esc(m.home)} v ${esc(m.away)}</small> ${badge(m.league)}</li>`).join('')}</ol>${money}<p class="dim">Model chance all land: about ${(p*100).toFixed(p < .1 ? 1 : 0)}%.</p><button data-copy="${accas.length-1}">Copy</button></article>`;
+    return `<article class="${p > .2 ? 'agree' : 'split'}"><h3>${name}</h3><ol class="legs">${legs.map(([m, tip, c, o, est]) => `<li><b>${esc(tip)}</b> (${+c}%)${o ? ` <b>@ ${est || ''}${o.toFixed(2)}</b>` : ''}<br><small>${esc(m.date)}: ${esc(m.home)} v ${esc(m.away)}</small> ${badge(m.league)}<br><small>${ico('info')} ${esc(legWhy(m, tip))}</small></li>`).join('')}</ol>${money}<p class="dim">Model chance all land: about ${(p*100).toFixed(p < .1 ? 1 : 0)}%.</p><button data-copy="${accas.length-1}">Copy</button></article>`;
   }).join('');
 }
 $('list').addEventListener('click', async e => {
@@ -399,4 +450,6 @@ $('install').onclick = () => {
 };
 $('crazy').onclick = () => { wild[tab] = crazyLine(cards[tab].games); $('list').classList.remove('enter'); render(); enter(); };
 $('calm').onclick = () => { delete wild[tab]; render(); };
+for (const [sel, n] of [['[data-t=slip]','cal'], ['[data-t=mega]','trophy'], ['[data-t=acca]','layers'], ['[data-t=matches]','list'], ['[data-t=past]','clock'], ['[data-t=board]','chart'], ['#run','search'], ['#run2','search'], ['#install','plus'], ['#crazy','dice'], ['#copy','copy']])
+  document.querySelector(sel)?.insertAdjacentHTML('afterbegin', ico(n) + ' ');
 </script></body></html>
