@@ -257,7 +257,7 @@ function slipView(s) {
     const own = picking[tab];
     const sel = own ? (own.picks[i] || '') : doubled.includes(i+1) ? K.filter(k => k === base || k === extra).join('') : base;
     const upset = base === K[dog(g)] && chances(g)[0] !== chances(g)[2];
-    chance *= chances(g).reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v : 0), 0);
+    if (sel) chance *= chances(g).reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v : 0), 0);
     lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
     sels.push(sel);
     const s = live[`${g.h}|${g.a}`];
@@ -275,13 +275,14 @@ function slipView(s) {
   $('odds').textContent = '1 in ' + Math.round(1 / chance).toLocaleString('en-KE');
   const own = picking[tab];
   if (own) {
-    const chosen = sels.filter(Boolean).length, left = s.games.length - chosen;
+    const chosen = sels.filter(Boolean).length, need = (tab === 'mega' ? 13 : s.games.length) - chosen;
     const cost = (99 * sels.reduce((v, x) => v * (x.length || 1), 1)).toLocaleString('en-KE');
     $('stake').textContent = 'KSh ' + cost;
-    if (left) $('odds').textContent = '–';
-    $('tally').textContent = `You have chosen ${chosen} of ${s.games.length}.`;
-    if (left) $('sms').href = '#';
-    if (open) $('sms').innerHTML = ico('sms') + ' ' + (left ? `Choose ${left} more` : `Send SMS, KSh ${cost}`);
+    if (need > 0) $('odds').textContent = '–';
+    $('tally').textContent = `You have chosen ${chosen} of ${s.games.length}.` + (tab === 'mega' && need <= 0 && chosen < 17 ? ` This is a ${chosen}-match Mega Jackpot Pro entry.` : '');
+    // Mega Pro: 13 to 16 matches are allowed, with 0 for each match left out
+    $('sms').href = need > 0 || !open ? '#' : `sms:79079?&body=${encodeURIComponent((tab === 'mega' ? 'MJP#' : 'JP#') + sels.map(x => x || '0').join('#'))}`;
+    if (open) $('sms').innerHTML = ico('sms') + ' ' + (need > 0 ? `Choose ${need} more` : `Send SMS (${chosen}), KSh ${cost}`);
   }
   return html;
 }
