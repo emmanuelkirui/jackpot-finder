@@ -63,7 +63,7 @@ def recent(games, team):
         if team in (h, a) and len(out) < 5:
             us, them = (hg, ag) if team == h else (ag, hg)
             out.append({"r": "W" if us > them else "L" if them > us else "D", "s": f"{us}-{them}",
-                        "v": a if team == h else h, "at": "H" if team == h else "A", "d": f"{d:%d %b}"})
+                        "v": a if team == h else h, "at": "H" if team == h else "A", "d": f"{d:%d %b %Y}"})
     return out
 
 def stats(games, team):
