@@ -1,0 +1,16 @@
+name: Draw and odds test
+on: {push: {branches: [draw-test], paths: ['labtest.py', '.github/workflows/lab.yml']}}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install requests==2.32.3 beautifulsoup4==4.12.3
+      - run: python labtest.py
+      - run: |
+          git config user.name jackpot-bot
+          git config user.email actions@users.noreply.github.com
+          git add labtest.md && git commit -m "Test results" && git push
