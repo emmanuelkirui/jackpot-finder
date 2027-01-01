@@ -8,7 +8,7 @@ from form import standing
 
 n = fav = mod = draws = fav2 = mod2 = 0
 stake_n = stake_w = stake_exp = 0
-for league, div in {"premier-league": "E0", "la-liga": "SP1", "serie-a": "I1", "bundesliga": "D1", "ligue-1": "F1"}.items():
+for div in "E0 E1 E2 E3 SC0 SC2 SC3 SP1 SP2 I1 D1 F1 F2 P1".split():
     r = requests.get(f"https://www.football-data.co.uk/mmz4281/2627/{div}.csv", headers={"User-Agent": "JackpotFinder/1.0"}, timeout=30)
     rows = list(csv.DictReader(io.StringIO(r.content.decode("utf-8-sig", "replace"))))
     games = [(datetime.strptime(x["Date"], "%d/%m/%Y").date(), x["HomeTeam"], x["AwayTeam"], int(x["FTHG"]), int(x["FTAG"]))
@@ -18,7 +18,7 @@ for league, div in {"premier-league": "E0", "la-liga": "SP1", "serie-a": "I1", "
             odds = [float(x[c]) for c in ("B365H", "B365D", "B365A")]
             day = datetime.strptime(x["Date"], "%d/%m/%Y").date()
             real = {"H": "1", "D": "X", "A": "2"}[x["FTR"]]
-            p = forecast(fit(league, day), x["HomeTeam"], x["AwayTeam"])
+            p = forecast(fit(div, day), x["HomeTeam"], x["AwayTeam"])
         except (KeyError, ValueError, ZeroDivisionError):
             continue
         ranked = sorted("1X2", key=lambda k: odds["1X2".index(k)])

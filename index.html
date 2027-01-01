@@ -153,11 +153,11 @@ function why(h, a, pick, g) {
 }
 const reason = (head, r) => `<div class="why"><p>${ico('info')} <b>${esc(head)}</b></p>${r.yes.length ? `<p class="for">${ico('check')} ${r.yes.map(esc).join('; ')}</p>` : ''}${r.no.length ? `<p class="against">${ico('x')} ${r.no.map(esc).join('; ')}</p>` : ''}</div>`;
 function reasonFor(g, pick) {
-  const q = chances(g), i = K.indexOf(pick), pct = Math.round(100 * q[i]);
-  const head = wild[tab] ? `Why ${pick}: drawn at random, weighted by the odds (${pct}% chance)`
-    : pick === 'X' ? `Why X: one of the likeliest draws on this card (${pct}%)`
-    : q[i] === Math.max(...q) ? `Why ${pick}: favourite on SportPesa odds (${pct}%)` : `Why ${pick}: SportPesa odds give it ${pct}%`;
-  return reason(head, why(g.h, g.a, pick, g));
+  const pct = Math.round(100 * chances(g)[K.indexOf(pick)]), f = forms[`${g.h}|${g.a}`];
+  const basis = g.probs ? 'from results so far' : 'from odds, as there is no results data';
+  const head = wild[tab] ? `Why ${pick}: drawn at random (${pct}% chance ${basis})` : pick === 'X' ? `Why X: one of the likeliest draws ${basis} (${pct}%)` : `Why ${pick}: ${pct}% ${basis}`;
+  const goals = f?.hs ? `<p>Goals a game, last five: ${esc(g.h)} ${+f.hs.gf} scored, ${+f.hs.ga} let in. ${esc(g.a)} ${+f.as.gf} scored, ${+f.as.ga} let in.</p>` : '';
+  return reason(head, why(g.h, g.a, pick, g)) + `<div class="why">${goals}</div>`;
 }
 function legWhy(m, tip) {
   const f = forms[`${m.home}|${m.away}`];
@@ -166,8 +166,8 @@ function legWhy(m, tip) {
   return (pick && why(m.home, m.away, pick).yes.slice(0, 2).join('; ')) || 'Based on our model’s numbers';
 }
 const wild = {};
-const chances = g => { const v = g.odds.map(o => 1 / o), t = v[0] + v[1] + v[2]; return v.map(x => x / t); };
-const dog = g => g.odds[0] > g.odds[2] ? 0 : 2;
+const chances = g => { if (g.probs) return g.probs; const v = g.odds.map(o => 1 / o), t = v[0] + v[1] + v[2]; return v.map(x => x / t); };
+const dog = g => chances(g)[0] < chances(g)[2] ? 0 : 2;
 function crazyLine(games) {
   const wantX = Math.round(games.reduce((s, g) => s + chances(g)[1], 0)), wantDog = Math.round(games.reduce((s, g) => s + chances(g)[dog(g)], 0));
   let line;
@@ -254,15 +254,14 @@ function slipView(s) {
   const html = s.games.map((g, i) => {
     const base = wild[tab]?.[i] ?? g.pick, extra = base === g.second ? g.pick : base === g.pick ? g.second : g.pick;
     const sel = doubled.includes(i+1) ? K.filter(k => k === base || k === extra).join('') : base;
-    const upset = base === K[dog(g)] && g.odds[0] !== g.odds[2];
-    const inv = g.odds.map(o => 1/o), total = inv[0] + inv[1] + inv[2];
-    chance *= inv.reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v/total : 0), 0);
+    const upset = base === K[dog(g)] && chances(g)[0] !== chances(g)[2];
+    chance *= chances(g).reduce((sum, v, j) => sum + (sel.includes(K[j]) ? v : 0), 0);
     lines.push(`${i+1}. ${g.h} v ${g.a}: ${sel}`);
     sels.push(sel);
     const s = live[`${g.h}|${g.a}`];
     if (s?.state === 'post') { done++; if (sel.includes(result(s))) won++; }
     if (!has(g.h, g.a, g.t, g.league, g.agree ? 'agree' : 'split')) return '';
-    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.odds.map(o => o.toFixed(2)))}${reasonFor(g, base)}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}</article>`;
+    return `<article class="${g.agree?'agree':'split'}"><small>${i+1}. ${esc(g.t)}. ${wild[tab] ? 'Crazy line' : g.agree?'Sources agree':'Sources split'}${upset ? ', <b>upset pick</b>' : ''}</small> ${badge(g.league)}<h3>${esc(g.h)} v ${esc(g.a)}</h3>${scoreRow(g, sel)}${boxes(sel, g.probs ? g.probs.map(v => Math.round(100 * v) + '%') : g.odds.map(o => o.toFixed(2)))}${reasonFor(g, base)}${moved(g)}${stakes(g.h, g.a, g.kickoff)}${form(g.h, g.a)}${extras(g.h, g.a)}</article>`;
   }).join('');
   text = `${s.title}\n` + lines.join('\n');
   $('n').textContent = n;

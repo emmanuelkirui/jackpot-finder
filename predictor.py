@@ -19,6 +19,9 @@ ALIAS = {"manchester city": "Man City", "manchester united": "Man United", "nott
 
 @lru_cache(maxsize=None)
 def results(league):
+    if league not in LEAGUES:
+        from form import load
+        return tuple(load(league))
     games = []
     for season in SEASONS:
         r = requests.get(STATS.format(league, season), timeout=30)

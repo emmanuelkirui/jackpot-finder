@@ -26,6 +26,8 @@ jobs:
         continue-on-error: true
       - run: python backtest.py
         continue-on-error: true
+      - run: python statpicks.py
+        continue-on-error: true
       - run: python live.py
         continue-on-error: true
       - run: |
