@@ -98,6 +98,7 @@ details{font-size:.85rem}summary{cursor:pointer;padding:.4rem 0}
 <main>
 <nav><input id="q" type="search" placeholder="Search team, date or league" aria-label="Search"></nav>
 <p class="dim" id="note"></p>
+<div id="changes" class="stakes" hidden></div>
 <div id="mode" hidden><button id="crazy">Crazy line</button> <button id="calm" hidden>Back to app picks</button> <button id="own">Pick my own</button> <button id="fill" hidden>Start from app picks</button> <button id="wipe" hidden>Clear</button></div>
 <p id="tally" role="status"></p>
 <div class="grid" id="list"></div>
@@ -155,7 +156,7 @@ function why(h, a, pick, g) {
 const reason = (head, r) => `<div class="why"><p>${ico('info')} <b>${esc(head)}</b></p>${r.yes.length ? `<p class="for">${ico('check')} ${r.yes.map(esc).join('; ')}</p>` : ''}${r.no.length ? `<p class="against">${ico('x')} ${r.no.map(esc).join('; ')}</p>` : ''}</div>`;
 function reasonFor(g, pick) {
   const pct = Math.round(100 * chances(g)[K.indexOf(pick)]), f = forms[`${g.h}|${g.a}`];
-  const basis = g.probs ? 'from results so far' : 'from odds, as there is no results data';
+  const basis = g.probs ? (shifted(g) ? 'from results, adjusted for price moves' : 'from results so far') : 'from odds, as there is no results data';
   const head = wild[tab] ? `Why ${pick}: drawn at random (${pct}% chance ${basis})` : pick === 'X' ? `Why X: one of the likeliest draws ${basis} (${pct}%)` : `Why ${pick}: ${pct}% ${basis}`;
   const goals = f?.hs ? `<p>Goals a game, last five: ${esc(g.h)} ${+f.hs.gf} scored, ${+f.hs.ga} let in. ${esc(g.a)} ${+f.as.gf} scored, ${+f.as.ga} let in.</p>` : '';
   return reason(head, why(g.h, g.a, pick, g)) + `<div class="why">${goals}</div>`;
@@ -186,11 +187,19 @@ const stakes = (h, a, kickoff) => {
   const more = hot(m.h) && !hot(m.a) ? h : hot(m.a) && !hot(m.h) ? a : '';
   return `<div class="stakes">${m.derby ? '<b>Local derby.</b> ' : ''}<b>${more ? `More to play for: ${esc(more)}` : 'Motivation: no clear edge'}</b>${line(h, m.h)}${line(a, m.a)}</div>`;
 };
+const shifted = g => !!g.open && g.open.some((o, i) => o !== g.odds[i]);
+const changed = g => !!g.first && g.first !== g.pick;
 const moved = g => {
-  if (!g.open) return '';
-  const odds = g.open.map((o, i) => o === g.odds[i] ? '' : `${K[i]}: ${o.toFixed(2)} → ${g.odds[i].toFixed(2)}`).filter(Boolean).join(', ');
-  const pick = g.first && g.first !== g.pick ? `<b>Pick changed from ${esc(g.first)} to ${esc(g.pick)}.</b> ` : '';
-  return pick || odds ? `<p class="moved">${pick}${odds ? 'Odds moved: ' + odds : ''}</p>` : '';
+  const odds = shifted(g) ? g.open.map((o, i) => o === g.odds[i] ? '' : `${K[i]}: ${o.toFixed(2)} → ${g.odds[i].toFixed(2)} (${g.odds[i] < o ? 'shorter' : 'longer'})`).filter(Boolean).join(', ') : '';
+  const pick = changed(g) ? `<b>Pick changed from ${esc(g.first)} to ${esc(g.pick)}.</b> ` : '';
+  const log = g.log?.length > 1 ? `<details><summary>Price history</summary><p>${g.log.map(x => `${esc(x.at)}: ${x.odds.map(o => o.toFixed(2)).join(' / ')}, pick ${esc(x.pick)}`).join('<br>')}</p></details>` : '';
+  return (pick || odds ? `<p class="moved">${pick}${odds ? 'Price moves: ' + odds : ''}</p>` : '') + log;
+};
+const changes = card => {
+  const n = card.games.filter(shifted).length;
+  const list = card.games.map((g, i) => changed(g) ? `${i+1}. ${g.h} v ${g.a}: ${g.first} → ${g.pick}` : '').filter(Boolean);
+  if (!n && !list.length) return 'No price has moved since this card loaded.';
+  return `Prices moved on ${n} of ${card.games.length} matches. ${list.length ? `<b>Picks changed:</b><br>${list.map(esc).join('<br>')}<br><small>Check any entry you already sent: it does not update.</small>` : 'No pick changed.'}`;
 };
 function boardView() {
   const t = {};
@@ -305,6 +314,8 @@ function render() {
   const view = coupon ? (card ? slipView(card) : '') : tab === 'matches' ? matchView() : tab === 'acca' ? accaView() : tab === 'board' ? boardView() : pastView();
   $('list').innerHTML = view || '<p>Nothing to show. Clear the search or run a new search.</p>';
   $('bar').hidden = !card;
+  $('changes').hidden = !card;
+  $('changes').innerHTML = card ? changes(card) : '';
   $('mode').hidden = !card;
   $('calm').hidden = !wild[tab];
   const mine = !!picking[tab];
@@ -457,6 +468,23 @@ async function startScores() {
   scores();
   setInterval(() => { if (!document.hidden) scores(); }, 60000);
 }
+// An open app picks up new prices by itself
+async function watch() {
+  if (document.hidden || busy) return;
+  const now = await Promise.all(['slip.json', 'mega.json'].map(get));
+  let fresh = false; const notes = [];
+  ['slip', 'mega'].forEach((k, n) => {
+    const c = now[n], old = cards[k];
+    if (!c || JSON.stringify(c) === JSON.stringify(old)) return;
+    const picks = old && old.closes === c.closes ? c.games.filter((g, i) => g.pick !== old.games[i]?.pick).length : 0;
+    if (picks) notes.push(`${c.title}: ${picks} pick${picks > 1 ? 's' : ''} changed`);
+    cards[k] = c; fresh = true;
+  });
+  if (fresh) { $('list').classList.remove('enter'); clocks(); render(); }
+  if (notes.length) say(notes.join('. ') + '.');
+}
+setInterval(watch, 300000);
+addEventListener('visibilitychange', watch);
 let installer = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; });
 $('install').onclick = () => {

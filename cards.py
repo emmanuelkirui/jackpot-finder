@@ -110,7 +110,10 @@ def refresh(old, new):
             for o, n in zip(old["games"], new["games"])]
     games, order = build(rows)
     merged = [{**o, **g, "open": o.get("open", o["odds"]), "first": o.get("first", o["pick"])} for o, g in zip(old["games"], games)]
-    moved = sum(o["pick"] != g["pick"] for o, g in zip(old["games"], merged))
+    for o, g in zip(old["games"], merged):
+        if "base" in o:  # statpicks.py decides these picks
+            g.update(pick=o["pick"], second=o["second"])
+    moved = sum(o["odds"] != g["odds"] for o, g in zip(old["games"], merged))
     old.update(games=merged, doubleOrder=order, checked=f"{datetime.now(EAT):%d %b %Y, %H:%M} EAT")
     return moved
 
@@ -133,7 +136,7 @@ def main():
                     path.write_text(json.dumps(old, ensure_ascii=False))
             first, last = new["games"][0], new["games"][-1]
             status[kind] = (f"read {size}: {first['h']} v {first['a']} ... {last['h']} v {last['a']}, closes {new['closes']}; "
-                            + ("NEW card loaded" if replace else "current card kept" if moved is None else f"odds refreshed, {moved} picks changed"))
+                            + ("NEW card loaded" if replace else "current card kept" if moved is None else f"odds refreshed, {moved} prices moved"))
         except Exception as error:
             status[kind] = f"failed: {error}"[:700]
     Path("data/auto_status.json").write_text(json.dumps(status, ensure_ascii=False))

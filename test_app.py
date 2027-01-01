@@ -2,6 +2,7 @@ import unittest
 from datetime import timedelta
 from unittest.mock import patch, Mock
 import discover as d
+import statpicks
 
 A = "Arsenal Barcelona Chelsea Dortmund Everton Fulham Genoa Hamburg Inter Juventus Lazio Monaco Napoli Osasuna Porto Roma Sevilla".split()
 B = "Ajax Brest Celtic Dynamo Empoli Feyenoord Girona Hibernian Ipswich Kortrijk Lille Malmo Nantes Olympiacos Parma Rennes Sochaux".split()
@@ -55,5 +56,18 @@ class Tests(unittest.TestCase):
             f["kickoff"] = "2020-01-01T15:00:00+03:00"
         d.predict(ed)
         self.assertIsNone(ed["predictions"])
+
+class Prices(unittest.TestCase):
+    def test_pick_follows_price_and_keeps_first(self):
+        games = [{"h": "a", "a": "b", "odds": [2.0, 3.4, 3.5], "tips": {}, "pick": "1"}]
+        with patch.object(statpicks, "model_probs", return_value=[0.42, 0.2, 0.38]):
+            statpicks.update(games, "t1")
+            self.assertEqual(games[0]["pick"], "1")
+            games[0]["odds"] = [2.6, 3.4, 2.6]
+            statpicks.update(games, "t2")
+            statpicks.update(games, "t3")
+        g = games[0]
+        self.assertEqual((g["first"], g["pick"], g["open"]), ("1", "2", [2.0, 3.4, 3.5]))
+        self.assertEqual(len(g["log"]), 2)
 
 unittest.main()
