@@ -1,28 +1,6 @@
 {
  "matches": [
   {
-   "date": "2027-01-01",
-   "league": "premier-league",
-   "home": "Leeds United FC",
-   "away": "Everton FC",
-   "over25": 41,
-   "btts": 43,
-   "pick": "1",
-   "top": "1",
-   "chance": {
-    "1": 53,
-    "X": 26,
-    "2": 20
-   },
-   "odds": [
-    1.8,
-    3.5,
-    4.75
-   ],
-   "over": 2.0,
-   "book": "Bet365"
-  },
-  {
    "date": "2027-01-02",
    "league": "premier-league",
    "home": "Brighton & Hove Albion FC",
@@ -78,7 +56,7 @@
    "chance": {
     "1": 80,
     "X": 13,
-    "2": 6
+    "2": 7
    },
    "odds": [
     1.17,
@@ -1247,8 +1225,308 @@
     "X": 22,
     "2": 46
    }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "Athletic Club",
+   "away": "Villarreal CF",
+   "over25": 55,
+   "btts": 58,
+   "pick": "12",
+   "top": "2",
+   "chance": {
+    "1": 36,
+    "X": 25,
+    "2": 39
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "Elche CF",
+   "away": "Getafe CF",
+   "over25": 27,
+   "btts": 33,
+   "pick": "1X",
+   "top": "1",
+   "chance": {
+    "1": 46,
+    "X": 32,
+    "2": 22
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "Real Madrid CF",
+   "away": "Levante UD",
+   "over25": 70,
+   "btts": 48,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 82,
+    "X": 12,
+    "2": 6
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "CA Osasuna",
+   "away": "FC Barcelona",
+   "over25": 77,
+   "btts": 56,
+   "pick": "2",
+   "top": "2",
+   "chance": {
+    "1": 7,
+    "X": 12,
+    "2": 81
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "RC Deportivo La Coru\u00f1a",
+   "away": "Rayo Vallecano de Madrid",
+   "over25": 46,
+   "btts": 51,
+   "pick": "12",
+   "top": "1",
+   "chance": {
+    "1": 41,
+    "X": 27,
+    "2": 32
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "Club Atl\u00e9tico de Madrid",
+   "away": "Real Racing Club de Santander",
+   "over25": 81,
+   "btts": 65,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 78,
+    "X": 12,
+    "2": 10
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "Deportivo Alav\u00e9s",
+   "away": "Real Sociedad de F\u00fatbol",
+   "over25": 68,
+   "btts": 67,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 51,
+    "X": 21,
+    "2": 28
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "Sevilla FC",
+   "away": "RC Celta de Vigo",
+   "over25": 46,
+   "btts": 49,
+   "pick": "1X",
+   "top": "1",
+   "chance": {
+    "1": 49,
+    "X": 26,
+    "2": 25
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "Real Betis Balompi\u00e9",
+   "over25": 44,
+   "btts": 50,
+   "pick": "12",
+   "top": "2",
+   "chance": {
+    "1": 36,
+    "X": 27,
+    "2": 37
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "la-liga",
+   "home": "Valencia CF",
+   "away": "M\u00e1laga CF",
+   "over25": 57,
+   "btts": 52,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 65,
+    "X": 20,
+    "2": 15
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "ACF Fiorentina",
+   "away": "US Lecce",
+   "over25": 46,
+   "btts": 50,
+   "pick": "1X",
+   "top": "1",
+   "chance": {
+    "1": 49,
+    "X": 26,
+    "2": 25
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "Udinese Calcio",
+   "away": "SSC Napoli",
+   "over25": 45,
+   "btts": 48,
+   "pick": "2",
+   "top": "2",
+   "chance": {
+    "1": 24,
+    "X": 26,
+    "2": 51
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "Torino FC",
+   "away": "Atalanta BC",
+   "over25": 61,
+   "btts": 62,
+   "pick": "12",
+   "top": "2",
+   "chance": {
+    "1": 33,
+    "X": 23,
+    "2": 44
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "AC Monza",
+   "away": "Frosinone Calcio",
+   "over25": 88,
+   "btts": 85,
+   "pick": "12",
+   "top": "2",
+   "chance": {
+    "1": 41,
+    "X": 18,
+    "2": 41
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "FC Internazionale Milano",
+   "away": "Juventus FC",
+   "over25": 69,
+   "btts": 68,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 51,
+    "X": 21,
+    "2": 28
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "Parma Calcio 1913",
+   "away": "Venezia FC",
+   "over25": 26,
+   "btts": 34,
+   "pick": "1X",
+   "top": "1",
+   "chance": {
+    "1": 38,
+    "X": 33,
+    "2": 29
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "Bologna FC 1909",
+   "away": "Genoa CFC",
+   "over25": 42,
+   "btts": 44,
+   "pick": "1",
+   "top": "1",
+   "chance": {
+    "1": 53,
+    "X": 26,
+    "2": 21
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "Cagliari Calcio",
+   "away": "US Sassuolo Calcio",
+   "over25": 43,
+   "btts": 48,
+   "pick": "12",
+   "top": "2",
+   "chance": {
+    "1": 36,
+    "X": 28,
+    "2": 37
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "Como 1907",
+   "away": "SS Lazio",
+   "over25": 44,
+   "btts": 49,
+   "pick": "12",
+   "top": "1",
+   "chance": {
+    "1": 44,
+    "X": 27,
+    "2": 30
+   }
+  },
+  {
+   "date": "2027-01-10",
+   "league": "serie-a",
+   "home": "AS Roma",
+   "away": "AC Milan",
+   "over25": 54,
+   "btts": 56,
+   "pick": "12",
+   "top": "1",
+   "chance": {
+    "1": 48,
+    "X": 24,
+    "2": 28
+   }
   }
  ],
  "odds_status": "132 priced fixtures",
- "checked": "2027-01-01"
+ "checked": "2027-01-02"
 }
